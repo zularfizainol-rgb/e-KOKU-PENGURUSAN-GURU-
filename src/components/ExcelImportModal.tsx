@@ -78,7 +78,7 @@ export const ExcelImportModal: React.FC<ExcelImportModalProps> = ({
         'No. KP / Fail': '880315-10-5231',
         'Sesi': 'Pagi',
         'Jantina': 'L',
-        'Gred': 'DG44',
+        'Gred': 'DG44/DG10',
         'No Telefon': '012-3456789',
         'Emel': 'zaki@moe.edu.my'
       },
@@ -87,7 +87,7 @@ export const ExcelImportModal: React.FC<ExcelImportModalProps> = ({
         'No. KP / Fail': '920722-08-5432',
         'Sesi': 'Petang',
         'Jantina': 'P',
-        'Gred': 'DG41',
+        'Gred': 'DG41/DG9',
         'No Telefon': '019-8765432',
         'Emel': 'nurulhanim@moe.edu.my'
       },
@@ -96,7 +96,7 @@ export const ExcelImportModal: React.FC<ExcelImportModalProps> = ({
         'No. KP / Fail': '850104-14-5112',
         'Sesi': 'Pagi',
         'Jantina': 'P',
-        'Gred': 'DG48',
+        'Gred': 'DG48/DG12',
         'No Telefon': '016-2233445',
         'Emel': 'chong.siewling@moe.edu.my'
       }

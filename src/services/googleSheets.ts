@@ -53,7 +53,7 @@ function doGet(e) {
             staffId: String(row[3] || '').trim(),
             gender: row[4] === 'P' ? 'P' : 'L',
             session: String(row[5] || '').indexOf('Petang') !== -1 ? 'Petang' : 'Pagi',
-            grade: String(row[6] || 'DG41').trim(),
+            grade: String(row[6] || 'DG41/DG9').trim(),
             phone: String(row[7] || '').trim(),
             email: String(row[8] || '').trim()
           });
@@ -313,7 +313,7 @@ export async function saveAllToGoogleSheet(
       t.staffId || '',
       t.gender || 'L',
       t.session || 'Pagi',
-      t.grade || 'DG41',
+      t.grade || 'DG41/DG9',
       t.phone || '',
       t.email || '',
       unitCount
@@ -620,7 +620,10 @@ export function parseRawSheetData(
     
     const genderIdx = headerRow.findIndex(h => /jantina|gender|sex/i.test(h));
     const sessionIdx = headerRow.findIndex(h => /sesi|session|waktu/i.test(h));
-    const gradeIdx = headerRow.findIndex(h => /gred|grade|jawatan/i.test(h));
+    let gradeIdx = headerRow.findIndex(h => /gred|grade/i.test(h));
+    if (gradeIdx === -1) {
+      gradeIdx = headerRow.findIndex(h => /jawatan/i.test(h));
+    }
     const phoneIdx = headerRow.findIndex(h => /telefon|tel|phone|hp|bimbit/i.test(h));
     const emailIdx = headerRow.findIndex(h => /emel|email|e-mel/i.test(h));
 
@@ -634,7 +637,7 @@ export function parseRawSheetData(
       let staffId = '';
       let genderStr = '';
       let sessionStr = '';
-      let grade = 'DG41';
+      let grade = 'DG41/DG9';
       let phone = '';
       let email = '';
 
@@ -644,7 +647,7 @@ export function parseRawSheetData(
         staffId = staffIdIdx !== -1 ? (r[staffIdIdx] || '') : '';
         genderStr = genderIdx !== -1 ? (r[genderIdx] || '') : '';
         sessionStr = sessionIdx !== -1 ? (r[sessionIdx] || '') : '';
-        grade = gradeIdx !== -1 ? (r[gradeIdx] || 'DG41') : 'DG41';
+        grade = gradeIdx !== -1 ? (r[gradeIdx] || 'DG41/DG9') : 'DG41/DG9';
         phone = phoneIdx !== -1 ? (r[phoneIdx] || '') : '';
         email = emailIdx !== -1 ? (r[emailIdx] || '') : '';
       } else if (hasValidId) {
@@ -653,7 +656,7 @@ export function parseRawSheetData(
         staffId = r[3] || '';
         genderStr = r[4] || '';
         sessionStr = r[5] || '';
-        grade = r[6] || 'DG41';
+        grade = r[6] || 'DG41/DG9';
         phone = r[7] || '';
         email = r[8] || '';
       } else {
@@ -663,7 +666,7 @@ export function parseRawSheetData(
           staffId = r[2] || '';
           genderStr = r[3] || '';
           sessionStr = r[4] || '';
-          grade = r[5] || 'DG41';
+          grade = r[5] || 'DG41/DG9';
           phone = r[6] || '';
           email = r[7] || '';
         } else {
@@ -671,7 +674,7 @@ export function parseRawSheetData(
           staffId = r[1] || '';
           genderStr = r[2] || '';
           sessionStr = r[3] || '';
-          grade = r[4] || 'DG41';
+          grade = r[4] || 'DG41/DG9';
           phone = r[5] || '';
           email = r[6] || '';
         }
@@ -695,7 +698,7 @@ export function parseRawSheetData(
           staffId: staffId.trim() || `G${1000 + idx}`,
           gender,
           session,
-          grade: grade.trim() || 'DG41',
+          grade: grade.trim() || 'DG41/DG9',
           phone: phone.trim(),
           email: email.trim(),
         });
@@ -842,7 +845,7 @@ export function parseRawSheetData(
           staffId: `G${2000 + idx}`,
           gender: /binti|a\/p|puan|cik/i.test(teacherName) ? 'P' : 'L',
           session: sessionRaw.includes('Petang') ? 'Petang' : 'Pagi',
-          grade: 'DG41',
+          grade: 'DG41/DG9',
           phone: '',
           email: '',
         };
@@ -944,30 +947,30 @@ export function parseRawSheetData(
       if (!val) return;
 
       if (key === 'sekolah:' || key === 'sekolah' || key === 'nama sekolah:' || key === 'nama sekolah') {
-        schoolSettings.schoolName = val;
+        schoolSettings.schoolName = val.toUpperCase();
       } else if (key.startsWith('kod sekolah')) {
-        schoolSettings.schoolCode = val;
+        schoolSettings.schoolCode = val.toUpperCase();
       } else if (key.startsWith('tahun akademik')) {
         schoolSettings.academicYear = val;
       } else if (key.startsWith('gpk kokurikulum')) {
-        schoolSettings.gpkKokuName = val;
+        schoolSettings.gpkKokuName = val.toUpperCase();
       } else if (key.startsWith('pengetua') || key.startsWith('guru besar')) {
-        schoolSettings.principalName = val;
+        schoolSettings.principalName = val.toUpperCase();
       } else if (key === 'alamat:' || key === 'alamat' || key.startsWith('alamat sekolah')) {
-        schoolSettings.schoolAddress = val;
+        schoolSettings.schoolAddress = val.toUpperCase();
       } else if (key === 'no. telefon:' || key === 'no. tel:' || key === 'no. telefon' || key === 'no tel' || key === 'telefon:' || key === 'telefon') {
         if (!val.toLowerCase().includes('google') && !val.toLowerCase().includes('aplikasi') && val.length < 30) {
           schoolSettings.schoolPhone = val;
         }
       } else if (key === 'email:' || key === 'emel:' || key === 'email' || key === 'emel' || key.startsWith('e-mel') || key.startsWith('emel rasmi')) {
         if (!val.toLowerCase().includes('google') && !val.toLowerCase().includes('aplikasi') && val.includes('@')) {
-          schoolSettings.schoolEmail = val;
+          schoolSettings.schoolEmail = val.toLowerCase();
         }
       } else if (key === 'negeri:' || key === 'negeri') {
-        schoolSettings.schoolState = val;
-        schoolSettings.state = val;
+        schoolSettings.schoolState = val.toUpperCase();
+        schoolSettings.state = val.toUpperCase();
       } else if (key.startsWith('daerah') || key.startsWith('ppd')) {
-        schoolSettings.district = val;
+        schoolSettings.district = val.toUpperCase();
       } else if (key.includes('logo sekolah part 1') || key.includes('logo sekolah (data):') || key === 'logo sekolah') {
         logoPart1 = val;
       } else if (key.includes('logo sekolah part 2')) {
@@ -1036,8 +1039,8 @@ export async function fetchPublicGoogleSheet(
 
   const fetchTabCsv = async (tabName: string): Promise<string[][]> => {
     try {
-      const url = `https://docs.google.com/spreadsheets/d/${cleanId}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(tabName)}`;
-      const res = await fetch(url);
+      const url = `https://docs.google.com/spreadsheets/d/${cleanId}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(tabName)}&_t=${Date.now()}`;
+      const res = await fetch(url, { cache: 'no-store' });
       if (!res.ok) return [];
       const text = await res.text();
       if (text.trim().startsWith('<!DOCTYPE') || text.trim().startsWith('<html')) {
@@ -1141,10 +1144,10 @@ export async function fetchFromGoogleSheet(
       const existingTabs: string[] = (metaData.sheets || []).map((s: { properties?: { title?: string } }) => s.properties?.title || '').filter(Boolean);
 
       // Cari tab yang sepadan dengan guru, unit, agihan, atau guna tab lalai
-      const teacherTab = existingTabs.find(t => /guru|teacher/i.test(t)) || (existingTabs.includes('Senarai_Guru') ? 'Senarai_Guru' : null);
-      const unitTab = existingTabs.find(t => /unit/i.test(t)) || (existingTabs.includes('Senarai_Unit') ? 'Senarai_Unit' : null);
-      const assignTab = existingTabs.find(t => /agihan|assign/i.test(t)) || (existingTabs.includes('Agihan_Kokurikulum') ? 'Agihan_Kokurikulum' : null);
-      const guideTab = existingTabs.find(t => /panduan|guide/i.test(t)) || (existingTabs.includes('Panduan_GPK') ? 'Panduan_GPK' : null);
+      const teacherTab = existingTabs.find(t => /^senarai[-_ ]?guru$/i.test(t)) || existingTabs.find(t => /guru|teacher/i.test(t)) || null;
+      const unitTab = existingTabs.find(t => /^senarai[-_ ]?unit$/i.test(t)) || existingTabs.find(t => /unit/i.test(t) && !/ringkasan/i.test(t)) || null;
+      const assignTab = existingTabs.find(t => /^agihan[-_ ]?kokurikulum$/i.test(t)) || existingTabs.find(t => /agihan|assign/i.test(t)) || null;
+      const guideTab = existingTabs.find(t => /^panduan[-_ ]?gpk$/i.test(t)) || existingTabs.find(t => /panduan|guide/i.test(t)) || null;
 
       // Sediakan senarai julat yang hendak dimuat turun
       const targetRanges: { key: string; range: string }[] = [];

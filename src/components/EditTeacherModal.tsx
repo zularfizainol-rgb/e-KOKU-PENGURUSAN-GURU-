@@ -54,7 +54,7 @@ export const EditTeacherModal: React.FC<EditTeacherModalProps> = ({
     e.preventDefault();
     if (!name.trim()) return;
 
-    const finalGrade = (grade === 'Lain-lain' ? customGrade.trim() : grade) || 'DG41';
+    const finalGrade = (grade === 'Lain-lain' ? customGrade.trim() : grade) || 'DG41/DG9';
 
     const teacherData: Teacher = {
       id: teacherToEdit ? teacherToEdit.id : `t-${Date.now()}`,

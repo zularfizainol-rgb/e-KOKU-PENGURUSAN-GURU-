@@ -421,7 +421,7 @@ export const AppointmentLetterModal: React.FC<AppointmentLetterModalProps> = ({
                 <div className="h-14 border-b border-dashed border-slate-400 mb-2"></div>
                 <p className="font-black uppercase text-slate-900">{settings.principalName || 'EN ZULKAIMI BIN MUHAMMAD'}</p>
                 <p className="text-slate-600 font-medium">Pengetua / Guru Besar</p>
-                <p className="text-slate-500">{settings.schoolName || 'SEKOLAH KEBANGSAAN AU KERAMAT'}</p>
+                <p className="text-slate-500 uppercase">{settings.schoolName || 'SEKOLAH KEBANGSAAN AU KERAMAT'}</p>
               </div>
 
               <div>

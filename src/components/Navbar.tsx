@@ -204,11 +204,11 @@ export const Navbar: React.FC<NavbarProps> = ({
               </div>
               <h1 
                 onClick={handleOpenSettingsModal}
-                className="text-base sm:text-lg md:text-xl lg:text-2xl font-black text-slate-900 dark:text-white hover:text-emerald-600 dark:hover:text-emerald-400 cursor-pointer flex items-center gap-2 transition-colors mt-0.5 tracking-tight"
+                className="text-base sm:text-lg md:text-xl lg:text-2xl font-black uppercase text-slate-900 dark:text-white hover:text-emerald-600 dark:hover:text-emerald-400 cursor-pointer flex items-center gap-2 transition-colors mt-0.5 tracking-tight"
                 title="Klik untuk ubah maklumat sekolah"
               >
-                <span>{settings.schoolName}</span>
-                <span className="text-xs text-slate-400 dark:text-slate-500 font-normal hidden lg:inline hover:underline">✎ Kemaskini</span>
+                <span className="uppercase">{settings.schoolName}</span>
+                <span className="text-xs text-slate-400 dark:text-slate-500 font-normal normal-case hidden lg:inline hover:underline">✎ Kemaskini</span>
               </h1>
             </div>
           </div>
@@ -617,7 +617,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                     <input
                       type="text"
                       value={tempSettings.schoolName}
-                      onChange={e => setTempSettings({ ...tempSettings, schoolName: e.target.value })}
+                      onChange={e => setTempSettings({ ...tempSettings, schoolName: e.target.value.toUpperCase() })}
                       placeholder="Contoh: SEKOLAH KEBANGSAAN AU KERAMAT"
                       className="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:ring-2 focus:ring-emerald-500 uppercase"
                     />
@@ -632,7 +632,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                     <textarea
                       rows={2}
                       value={tempSettings.schoolAddress || ''}
-                      onChange={e => setTempSettings({ ...tempSettings, schoolAddress: e.target.value })}
+                      onChange={e => setTempSettings({ ...tempSettings, schoolAddress: e.target.value.toUpperCase() })}
                       placeholder="Contoh: JALAN 5/56 AU3, 54200 KUALA LUMPUR"
                       className="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:ring-2 focus:ring-emerald-500 uppercase resize-none font-sans"
                     />
@@ -674,7 +674,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                       <input
                         type="text"
                         value={tempSettings.schoolCode}
-                        onChange={e => setTempSettings({ ...tempSettings, schoolCode: e.target.value })}
+                        onChange={e => setTempSettings({ ...tempSettings, schoolCode: e.target.value.toUpperCase() })}
                         placeholder="Contoh: WBA0001"
                         className="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:ring-2 focus:ring-emerald-500 uppercase"
                       />
@@ -822,6 +822,11 @@ export const Navbar: React.FC<NavbarProps> = ({
                   const logoVal = tempSettings.schoolLogo || tempSettings.schoolLogoUrl;
                   onUpdateSettings({
                     ...tempSettings,
+                    schoolName: (tempSettings.schoolName || '').trim().toUpperCase(),
+                    schoolAddress: (tempSettings.schoolAddress || '').trim().toUpperCase(),
+                    schoolCode: (tempSettings.schoolCode || '').trim().toUpperCase(),
+                    principalName: (tempSettings.principalName || '').trim().toUpperCase(),
+                    gpkKokuName: (tempSettings.gpkKokuName || '').trim().toUpperCase(),
                     schoolLogo: logoVal,
                     schoolLogoUrl: logoVal,
                   });

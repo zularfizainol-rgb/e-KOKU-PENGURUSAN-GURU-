@@ -28,8 +28,8 @@ export interface ServiceGradeOption {
 
 export const TEACHER_SERVICE_GRADES: ServiceGradeOption[] = [
   { value: 'DG41/DG9', ssm: 'DG41', sspa: 'DG9', label: 'DG41/DG9', description: 'Pegawai Perkhidmatan Pendidikan Siswazah (Gred Permulaan)' },
-  { value: 'DG42/DG10', ssm: 'DG42', sspa: 'DG10', label: 'DG42/DG10', description: 'Pegawai Perkhidmatan Pendidikan Siswazah (Kenaikan Pangkat Ex-PPPLD)' },
   { value: 'DG44/DG10', ssm: 'DG44', sspa: 'DG10', label: 'DG44/DG10', description: 'Pegawai Perkhidmatan Pendidikan Siswazah (Time-Based)' },
+  { value: 'DG42/DG10', ssm: 'DG42', sspa: 'DG10', label: 'DG42/DG10', description: 'Pegawai Perkhidmatan Pendidikan Siswazah (Kenaikan Pangkat Ex-PPPLD)' },
   { value: 'DG48/DG12', ssm: 'DG48', sspa: 'DG12', label: 'DG48/DG12', description: 'Pegawai Perkhidmatan Pendidikan Siswazah (Kanan)' },
   { value: 'DG52/DG13', ssm: 'DG52', sspa: 'DG13', label: 'DG52/DG13', description: 'Pegawai Perkhidmatan Pendidikan Siswazah (Kanan Lanjutan)' },
   { value: 'DG54/DG14', ssm: 'DG54', sspa: 'DG14', label: 'DG54/DG14', description: 'Pegawai Perkhidmatan Pendidikan Siswazah (Gred Utama)' },
@@ -69,7 +69,7 @@ export function formatTeacherGrade(grade?: string): string {
   const matchedSspa = TEACHER_SERVICE_GRADES.find(g => g.sspa.toLowerCase() === trimmed.toLowerCase());
   if (matchedSspa) return matchedSspa.label;
 
-  return trimmed;
+  return normalized;
 }
 
 /**
@@ -573,7 +573,7 @@ export function exportMatrixToExcel(
         c.session,
         teacher?.name || 'Guru Tidak Ditemui',
         teacher?.session || '-',
-        teacher?.grade || '-',
+        formatTeacherGrade(teacher?.grade),
         teacher?.phone || '-'
       ]);
     });
@@ -692,7 +692,7 @@ export function parseTeacherImportFile(fileData: ArrayBuffer): { teachers: Parti
     const staffId = findValue(/kp|ic|fail|kad pengenalan|no ic|no kp|id/i);
     const sessionStr = findValue(/sesi|session|waktu/i);
     const genderStr = findValue(/jantina|gender|sex/i);
-    const grade = findValue(/gred|grade|jawatan/i);
+    const grade = findValue(/gred|grade/i) || findValue(/jawatan/i);
     const phone = findValue(/telefon|tel|phone|hp|bimbit/i);
     const email = findValue(/emel|email|e-mel/i);
 
@@ -720,7 +720,7 @@ export function parseTeacherImportFile(fileData: ArrayBuffer): { teachers: Parti
       staffId: staffId || `G${1000 + idx}`,
       session,
       gender,
-      grade: grade || 'DG41',
+      grade: grade || 'DG41/DG9',
       phone: phone || '',
       email: email || '',
     });

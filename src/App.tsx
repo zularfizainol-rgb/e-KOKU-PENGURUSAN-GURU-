@@ -73,18 +73,41 @@ const sanitizeSchoolSettings = (raw?: Partial<SchoolSettings> | null): SchoolSet
   // Sanitize corrupted email string
   if (!merged.schoolEmail || merged.schoolEmail.length > 50 || /aplikasi|google/i.test(merged.schoolEmail) || !merged.schoolEmail.includes('@')) {
     merged.schoolEmail = 'wba0053@moe.edu.my';
+  } else {
+    merged.schoolEmail = merged.schoolEmail.trim().toLowerCase();
   }
-  // Sanitize school name
-  if (!merged.schoolName || merged.schoolName === 'SEKOLAH SAYA' || /aplikasi|google/i.test(merged.schoolName)) {
+  // Sanitize school name and enforce uppercase
+  if (!merged.schoolName || merged.schoolName.trim().toUpperCase() === 'SEKOLAH SAYA' || /aplikasi|google/i.test(merged.schoolName)) {
     merged.schoolName = 'SEKOLAH KEBANGSAAN AU KERAMAT';
+  } else {
+    merged.schoolName = merged.schoolName.trim().toUpperCase();
   }
-  // Sanitize principal name
-  if (!merged.principalName || merged.principalName === 'Pengetua / Guru Besar') {
+  // Sanitize principal name and enforce uppercase
+  if (!merged.principalName || merged.principalName.trim().toLowerCase() === 'pengetua / guru besar') {
     merged.principalName = 'EN ZULKAIMI BIN MUHAMMAD';
+  } else {
+    merged.principalName = merged.principalName.trim().toUpperCase();
   }
-  // Sanitize address
+  if (merged.gpkKokuName) {
+    merged.gpkKokuName = merged.gpkKokuName.trim().toUpperCase();
+  }
+  if (merged.schoolCode) {
+    merged.schoolCode = merged.schoolCode.trim().toUpperCase();
+  }
+  if (merged.state) {
+    merged.state = merged.state.trim().toUpperCase();
+  }
+  if (merged.schoolState) {
+    merged.schoolState = merged.schoolState.trim().toUpperCase();
+  }
+  if (merged.district) {
+    merged.district = merged.district.trim().toUpperCase();
+  }
+  // Sanitize address and enforce uppercase
   if (!merged.schoolAddress || /aplikasi|google/i.test(merged.schoolAddress)) {
     merged.schoolAddress = 'JALAN 5/56 AU3\n54200 KUALA LUMPUR';
+  } else {
+    merged.schoolAddress = merged.schoolAddress.trim().toUpperCase();
   }
   const logo = merged.schoolLogo || merged.schoolLogoUrl || DEFAULT_SCHOOL_SETTINGS.schoolLogo;
   merged.schoolLogo = logo;
@@ -352,7 +375,7 @@ export default function App() {
       if (e.key === 'ekoku_settings' && e.newValue) {
         try {
           const s = JSON.parse(e.newValue);
-          setSettings(prev => ({
+          setSettings(prev => sanitizeSchoolSettings({
             ...prev,
             ...s,
             schoolLogo: s.schoolLogo || s.schoolLogoUrl || prev.schoolLogo,
@@ -543,6 +566,27 @@ export default function App() {
               if (data.categoryCoordinators) localStorage.setItem('ekoku_category_coordinators', JSON.stringify(data.categoryCoordinators));
               if (data.executiveLeaders) localStorage.setItem('ekoku_executive_leaders', JSON.stringify(data.executiveLeaders));
             } catch {}
+          } else if (data.teachers.length > 0) {
+            // Kemas kini gred & maklumat guru sepadan daripada Google Sheet walaupun senarai tempatan dikekalkan
+            const normName = (n: string) => n.toLowerCase().replace(/[^a-z0-9]/g, '');
+            const sheetById = new Map(data.teachers.map(t => [t.id, t]));
+            const sheetByName = new Map(data.teachers.map(t => [normName(t.name), t]));
+            setTeachers(prev => {
+              const updated = prev.map(localT => {
+                const match = sheetById.get(localT.id) || sheetByName.get(normName(localT.name));
+                if (!match) return localT;
+                return {
+                  ...localT,
+                  grade: match.grade || localT.grade,
+                  staffId: match.staffId || localT.staffId,
+                  session: match.session || localT.session,
+                  phone: match.phone || localT.phone,
+                  email: match.email || localT.email,
+                };
+              });
+              try { localStorage.setItem('ekoku_teachers', JSON.stringify(updated)); } catch {}
+              return updated;
+            });
           }
 
           if (data.schoolSettings) {
@@ -593,7 +637,7 @@ export default function App() {
     setSyncStatus('saving');
     autoSaveTimerRef.current = setTimeout(async () => {
       try {
-        const res = await saveAllToGoogleSheet(sheetId, teachers, assignments, units, settings);
+        const res = await saveAllToGoogleSheet(sheetId, teachers, assignments, units, settings, categoryCoordinators, executiveLeaders);
         setLastSyncTime(res.timestamp);
         setSyncStatus('saved');
         setTimeout(() => setSyncStatus('idle'), 3000);
@@ -617,7 +661,7 @@ export default function App() {
     setIsSyncing(true);
     setSyncStatus('saving');
     try {
-      const res = await saveAllToGoogleSheet(sheetId, teachers, assignments, units, settings);
+      const res = await saveAllToGoogleSheet(sheetId, teachers, assignments, units, settings, categoryCoordinators, executiveLeaders);
       setLastSyncTime(res.timestamp);
       setSyncStatus('saved');
       showToast(`Data kokurikulum berjaya disimpan ke Google Sheet pada ${res.timestamp}!`);
@@ -660,8 +704,16 @@ export default function App() {
             return Array.from(prevMap.values());
           });
         }
+        if (data.categoryCoordinators && data.categoryCoordinators.length > 0) {
+          setCategoryCoordinators(data.categoryCoordinators);
+        }
+        if (data.executiveLeaders && data.executiveLeaders.length > 0) {
+          setExecutiveLeaders(data.executiveLeaders);
+        }
+        let nextSettings = settings;
         if (data.schoolSettings) {
-          setSettings(prev => ({ ...prev, ...data.schoolSettings }));
+          nextSettings = sanitizeSchoolSettings({ ...settings, ...data.schoolSettings });
+          setSettings(nextSettings);
         }
 
         // Also persist to cloud-database for cross-device consistency
@@ -672,8 +724,10 @@ export default function App() {
             teachers: data.teachers,
             assignments: data.assignments,
             units: data.customUnits || units,
-            settings: data.schoolSettings || settings,
+            settings: nextSettings,
             sheetId,
+            categoryCoordinators: data.categoryCoordinators || categoryCoordinators,
+            executiveLeaders: data.executiveLeaders || executiveLeaders,
           }),
         }).catch(() => {});
 
@@ -1019,7 +1073,7 @@ export default function App() {
       {/* Navbar with stats, tabs, quick buttons */}
       <Navbar
         settings={settings}
-        onUpdateSettings={setSettings}
+        onUpdateSettings={(updated) => setSettings(sanitizeSchoolSettings(updated))}
         teachers={teachers}
         conflicts={conflicts}
         activeTab={activeTab}
@@ -1260,7 +1314,7 @@ export default function App() {
         onManualSyncNow={handleManualSyncNow}
         isSyncing={isSyncing}
         onClearAllData={handleClearAllData}
-        onImportSheetData={(newTeachers, newAssignments, newCustomUnits) => {
+        onImportSheetData={(newTeachers, newAssignments, newCustomUnits, newSchoolSettings, newCategoryCoordinators, newExecutiveLeaders) => {
           if (newTeachers && newTeachers.length > 0) {
             setTeachers(newTeachers);
           }
@@ -1274,6 +1328,15 @@ export default function App() {
               newCustomUnits.forEach(u => prevMap.set(u.id, u));
               return Array.from(prevMap.values());
             });
+          }
+          if (newSchoolSettings) {
+            setSettings(prev => sanitizeSchoolSettings({ ...prev, ...newSchoolSettings }));
+          }
+          if (newCategoryCoordinators && newCategoryCoordinators.length > 0) {
+            setCategoryCoordinators(newCategoryCoordinators);
+          }
+          if (newExecutiveLeaders && newExecutiveLeaders.length > 0) {
+            setExecutiveLeaders(newExecutiveLeaders);
           }
           showToast(`Data daripada Google Sheet berjaya disegerakkan (${newTeachers.length} guru, ${newAssignments.length} agihan)!`);
         }}

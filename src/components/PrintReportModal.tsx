@@ -611,7 +611,7 @@ export const PrintReportModal: React.FC<PrintReportModalProps> = ({
                 <div className="h-16 border-b border-dashed border-slate-400 mb-2"></div>
                 <div className="font-bold uppercase text-slate-900">{settings.gpkKokuName}</div>
                 <div className="text-slate-600 font-medium">Guru Penolong Kanan Kokurikulum</div>
-                <div className="text-slate-500">{settings.schoolName}</div>
+                <div className="text-slate-500 uppercase">{settings.schoolName}</div>
                 <div className="text-slate-400 text-[10px] mt-1">Tarikh: .......................................</div>
               </div>
 
@@ -620,7 +620,7 @@ export const PrintReportModal: React.FC<PrintReportModalProps> = ({
                 <div className="h-16 border-b border-dashed border-slate-400 mb-2"></div>
                 <div className="font-bold uppercase text-slate-900">{settings.principalName}</div>
                 <div className="text-slate-600 font-medium">Pengetua / Guru Besar</div>
-                <div className="text-slate-500">{settings.schoolName}</div>
+                <div className="text-slate-500 uppercase">{settings.schoolName}</div>
                 <div className="text-slate-400 text-[10px] mt-1">Tarikh: .......................................</div>
               </div>
             </div>

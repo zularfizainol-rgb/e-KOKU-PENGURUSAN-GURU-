@@ -125,6 +125,13 @@ export const SchoolSettingsModal: React.FC<SchoolSettingsModalProps> = ({
     const finalTs25 = formData.ts25LogoUrl || formData.ts25Logo || '';
     onSave({
       ...formData,
+      schoolName: (formData.schoolName || '').trim().toUpperCase(),
+      schoolAddress: (formData.schoolAddress || '').trim().toUpperCase(),
+      schoolCode: (formData.schoolCode || '').trim().toUpperCase(),
+      principalName: (formData.principalName || '').trim().toUpperCase(),
+      gpkKokuName: (formData.gpkKokuName || '').trim().toUpperCase(),
+      state: (formData.state || '').trim().toUpperCase(),
+      district: (formData.district || '').trim().toUpperCase(),
       schoolLogo: finalLogo,
       schoolLogoUrl: finalLogo,
       ts25Logo: finalTs25,
@@ -247,7 +254,7 @@ export const SchoolSettingsModal: React.FC<SchoolSettingsModalProps> = ({
                   required
                   placeholder="Contoh: SEKOLAH KEBANGSAAN AU KERAMAT"
                   value={formData.schoolName}
-                  onChange={e => setFormData({ ...formData, schoolName: e.target.value })}
+                  onChange={e => setFormData({ ...formData, schoolName: e.target.value.toUpperCase() })}
                   className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white text-sm font-semibold focus:ring-2 focus:ring-emerald-500 focus:outline-hidden uppercase"
                 />
               </div>
@@ -262,7 +269,7 @@ export const SchoolSettingsModal: React.FC<SchoolSettingsModalProps> = ({
                   rows={2}
                   placeholder="Contoh: JALAN 5/56 AU3, 54200 KUALA LUMPUR"
                   value={formData.schoolAddress || ''}
-                  onChange={e => setFormData({ ...formData, schoolAddress: e.target.value })}
+                  onChange={e => setFormData({ ...formData, schoolAddress: e.target.value.toUpperCase() })}
                   className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white text-sm font-semibold focus:ring-2 focus:ring-emerald-500 focus:outline-hidden uppercase resize-none font-sans"
                 />
               </div>
@@ -305,7 +312,7 @@ export const SchoolSettingsModal: React.FC<SchoolSettingsModalProps> = ({
                     required
                     placeholder="Contoh: BEA1234"
                     value={formData.schoolCode}
-                    onChange={e => setFormData({ ...formData, schoolCode: e.target.value })}
+                    onChange={e => setFormData({ ...formData, schoolCode: e.target.value.toUpperCase() })}
                     className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white text-sm font-semibold uppercase focus:ring-2 focus:ring-emerald-500 focus:outline-hidden"
                   />
                 </div>

@@ -223,7 +223,7 @@ export const SessionStatsView: React.FC<SessionStatsViewProps> = ({
               Statistik &amp; Analisis Agihan Guru {settings.academicYear}
             </h2>
             <p className="text-xs sm:text-sm text-emerald-100 mt-1 max-w-2xl">
-              {settings.schoolName} • Disediakan untuk rujukan Pengetua/Guru Besar &amp; Pegawai Pendidikan Daerah
+              <span className="uppercase font-semibold">{settings.schoolName}</span> • Disediakan untuk rujukan Pengetua/Guru Besar &amp; Pegawai Pendidikan Daerah
             </p>
           </div>
 

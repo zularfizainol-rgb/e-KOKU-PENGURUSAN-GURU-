@@ -575,7 +575,14 @@ export const GoogleSheetSyncModal: React.FC<GoogleSheetSyncModalProps> = ({
       const assignCount = data.assignments.length;
 
       if (teacherCount > 0 || assignCount > 0) {
-        onImportSheetData(data.teachers, data.assignments, data.customUnits);
+        onImportSheetData(
+          data.teachers,
+          data.assignments,
+          data.customUnits,
+          data.schoolSettings,
+          data.categoryCoordinators,
+          data.executiveLeaders
+        );
         onSetSheetId(cleanId);
         setNeedsReauth(false);
 
@@ -587,8 +594,10 @@ export const GoogleSheetSyncModal: React.FC<GoogleSheetSyncModalProps> = ({
             teachers: data.teachers,
             assignments: data.assignments,
             units: data.customUnits || units,
-            settings: data.schoolSettings || schoolSettings,
+            settings: data.schoolSettings ? { ...schoolSettings, ...data.schoolSettings } : schoolSettings,
             sheetId: cleanId,
+            categoryCoordinators: data.categoryCoordinators || categoryCoordinators || [],
+            executiveLeaders: data.executiveLeaders || executiveLeaders || [],
           }),
         }).catch(() => {});
 
@@ -985,7 +994,7 @@ export const GoogleSheetSyncModal: React.FC<GoogleSheetSyncModalProps> = ({
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center justify-between gap-2">
-                        <span className="font-black text-emerald-950 dark:text-emerald-200 text-xs sm:text-sm truncate">
+                        <span className="font-black text-emerald-950 dark:text-emerald-200 text-xs sm:text-sm truncate uppercase">
                           {schoolSettings.schoolName || 'SEKOLAH SAYA'}
                         </span>
                         <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-200 dark:bg-emerald-900 text-emerald-900 dark:text-emerald-200 shrink-0">
