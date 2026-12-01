@@ -30,13 +30,44 @@
     display: none !important;
   }
 
-  /* When printing the appointment letter modal, hide all other app content in #root */
-  body:has(#appointment-letter-modal) > #root > div > *:not(#appointment-letter-modal) {
+  /* When printing appointment letter or report modal, hide all other app content in #root and disable flex pagination bugs */
+  body:has(#appointment-letter-modal) > #root > div,
+  body:has(#print-report-modal) > #root > div {
+    display: block !important;
+    min-height: 0 !important;
+    height: auto !important;
+    background: white !important;
+    overflow: visible !important;
+  }
+
+  body:has(#appointment-letter-modal) > #root > div > *:not(#appointment-letter-modal),
+  body:has(#print-report-modal) > #root > div > *:not(#print-report-modal) {
     display: none !important;
   }
 
+  thead {
+    display: table-header-group;
+  }
+
+  tfoot {
+    display: table-footer-group;
+  }
+
+  tr,
   .page-break-inside-avoid {
-    break-inside: avoid;
-    page-break-inside: avoid;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  #print-report-modal td,
+  #print-report-modal td > div,
+  #print-report-modal li {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  .page-break-after-avoid {
+    break-after: avoid !important;
+    page-break-after: avoid !important;
   }
 }

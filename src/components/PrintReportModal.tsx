@@ -74,8 +74,11 @@ export const PrintReportModal: React.FC<PrintReportModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/60 backdrop-blur-xs">
-      <div className="bg-white dark:bg-slate-900 rounded-3xl max-w-5xl w-full h-[95vh] flex flex-col shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">
+    <div
+      id="print-report-modal"
+      className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/60 backdrop-blur-xs print:static print:inset-auto print:z-auto print:p-0 print:m-0 print:bg-white print:backdrop-blur-none print:block print:w-full print:h-auto"
+    >
+      <div className="bg-white dark:bg-slate-900 rounded-3xl max-w-5xl w-full h-[95vh] flex flex-col shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden print:border-none print:shadow-none print:rounded-none print:max-w-none print:w-full print:h-auto print:overflow-visible print:block print:bg-white">
         {/* Modal Controls Bar (Hidden during print) */}
         <div className="p-4 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3 bg-slate-50 dark:bg-slate-800/80 no-print">
           <div className="flex items-center gap-2">
@@ -161,10 +164,10 @@ export const PrintReportModal: React.FC<PrintReportModalProps> = ({
         </div>
 
         {/* Printable Paper Area (A4 layout styling) */}
-        <div className="flex-1 overflow-y-auto p-6 sm:p-8 bg-slate-100 dark:bg-slate-950 flex justify-center print:p-0 print:bg-white">
-          <div className="bg-white text-slate-900 w-full max-w-[210mm] min-h-[297mm] p-8 sm:p-12 shadow-md print:shadow-none print:p-6 print:m-0 rounded-xl print:rounded-none text-xs">
+        <div className="flex-1 overflow-y-auto p-6 sm:p-8 bg-slate-100 dark:bg-slate-950 flex justify-center print:overflow-visible print:p-0 print:m-0 print:bg-white print:block print:w-full">
+          <div className="bg-white text-slate-900 w-full max-w-[210mm] min-h-[297mm] p-8 sm:p-12 shadow-md print:shadow-none print:p-0 print:m-0 print:max-w-none print:w-full print:min-h-0 rounded-xl print:rounded-none text-xs">
             {/* Official School Letterhead */}
-            <div className="flex items-center justify-between pb-4 border-b-2 border-black mb-6 gap-4">
+            <div className="flex items-center justify-between pb-4 print:pb-2.5 border-b-2 border-black mb-6 print:mb-4 gap-4">
               {/* Left Column: School Logo */}
               <div className="w-20 shrink-0 flex items-center justify-start">
                 {effectiveSchoolLogo ? (
@@ -214,7 +217,7 @@ export const PrintReportModal: React.FC<PrintReportModalProps> = ({
             </div>
 
             {/* Document Title */}
-            <div className="text-center mb-6">
+            <div className="text-center mb-6 print:mb-3">
               <h2 className="text-sm font-extrabold uppercase underline tracking-wide">
                 {reportType === 'MASTER' && 'JADUAL INDUK AGIHAN TUGAS GURU KOKURIKULUM'}
                 {reportType === 'UNITS' && 'SENARAI JAWATANKUASA GURU PENASIHAT MENGIKUT UNIT KOKURIKULUM'}
@@ -227,18 +230,18 @@ export const PrintReportModal: React.FC<PrintReportModalProps> = ({
 
             {/* REPORT TYPE 1: MASTER TABLE */}
             {reportType === 'MASTER' && (
-              <div className="overflow-x-auto">
-                <table className="w-full text-left border-collapse border border-slate-400 text-[10px]">
-                  <thead>
-                    <tr className="bg-slate-200 text-slate-900 uppercase font-bold text-center">
-                      <th className="border border-slate-400 py-2 px-1 w-7">Bil</th>
-                      <th className="border border-slate-400 py-2 px-2 text-left">Nama Guru</th>
-                      <th className="border border-slate-400 py-2 px-1 w-12">Sesi</th>
-                      <th className="border border-slate-400 py-2 px-2 text-left">Unit Beruniform</th>
-                      <th className="border border-slate-400 py-2 px-2 text-left">Kelab & Persatuan</th>
-                      <th className="border border-slate-400 py-2 px-2 text-left">Sukan & Permainan</th>
-                      <th className="border border-slate-400 py-2 px-2 text-left">Rumah Sukan</th>
-                      <th className="border border-slate-400 py-2 px-1 text-center w-12">Jumlah</th>
+              <div className="overflow-x-auto print:overflow-visible">
+                <table className="w-full text-left border-collapse border border-slate-400 text-[10px] print:text-[8.5px] print:leading-tight table-fixed">
+                  <thead className="print:table-header-group">
+                    <tr className="bg-slate-200 text-slate-900 uppercase font-bold text-center break-inside-avoid page-break-inside-avoid">
+                      <th className="border border-slate-400 py-2 print:py-1.5 px-1 w-[4%]">Bil</th>
+                      <th className="border border-slate-400 py-2 print:py-1.5 px-1.5 text-left w-[22%]">Nama Guru</th>
+                      <th className="border border-slate-400 py-2 print:py-1.5 px-1 w-[6%]">Sesi</th>
+                      <th className="border border-slate-400 py-2 print:py-1.5 px-1.5 text-left w-[16%]">Unit Beruniform</th>
+                      <th className="border border-slate-400 py-2 print:py-1.5 px-1.5 text-left w-[16%]">Kelab & Persatuan</th>
+                      <th className="border border-slate-400 py-2 print:py-1.5 px-1.5 text-left w-[16%]">Sukan & Permainan</th>
+                      <th className="border border-slate-400 py-2 print:py-1.5 px-1.5 text-left w-[15%]">Rumah Sukan</th>
+                      <th className="border border-slate-400 py-2 print:py-1.5 px-1 text-center w-[5%]">Jum</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -256,9 +259,9 @@ export const PrintReportModal: React.FC<PrintReportModalProps> = ({
                         const isSU = assign.role === 'Setiausaha';
 
                         return (
-                          <div>
+                          <div className="break-words">
                             <div className="font-semibold text-slate-900 leading-tight">{u?.name}</div>
-                            <div className={`text-[9px] ${isLeader ? 'font-bold text-red-700' : isSU ? 'font-semibold text-blue-800' : 'text-slate-600'}`}>
+                            <div className={`text-[9px] print:text-[7.5px] leading-tight ${isLeader ? 'font-bold text-red-700' : isSU ? 'font-semibold text-blue-800' : 'text-slate-600'}`}>
                               ({assign.role} - {assign.session})
                             </div>
                           </div>
@@ -266,22 +269,25 @@ export const PrintReportModal: React.FC<PrintReportModalProps> = ({
                       };
 
                       return (
-                        <tr key={`${t.id || 'teacher'}-${idx}`} className={idx % 2 === 0 ? 'bg-white' : 'bg-slate-50'}>
-                          <td className="border border-slate-300 py-1.5 px-1 text-center font-bold">{idx + 1}</td>
-                          <td className="border border-slate-300 py-1.5 px-2">
-                            <div className="font-bold text-slate-900">{t.name}</div>
-                            <div className="text-[9px] text-slate-500 flex items-center gap-1.5 mt-0.5">
+                        <tr
+                          key={`${t.id || 'teacher'}-${idx}`}
+                          className={`break-inside-avoid page-break-inside-avoid ${idx % 2 === 0 ? 'bg-white' : 'bg-slate-50'}`}
+                        >
+                          <td className="border border-slate-300 py-1.5 print:py-1 px-1 text-center font-bold align-top">{idx + 1}</td>
+                          <td className="border border-slate-300 py-1.5 print:py-1 px-1.5 align-top break-words">
+                            <div className="font-bold text-slate-900 leading-tight">{t.name}</div>
+                            <div className="text-[9px] print:text-[7.5px] text-slate-500 flex flex-wrap items-center gap-x-1 gap-y-0.5 mt-0.5 leading-tight">
                               <span>{t.gender === 'L' ? 'Lelaki' : 'Perempuan'}</span>
                               <span>•</span>
                               <span className="font-semibold text-emerald-700">{formatTeacherGrade(t.grade)}</span>
                             </div>
                           </td>
-                          <td className="border border-slate-300 py-1.5 px-1 text-center font-semibold">{t.session}</td>
-                          <td className="border border-slate-300 py-1.5 px-2">{formatCell(uniform)}</td>
-                          <td className="border border-slate-300 py-1.5 px-2">{formatCell(club)}</td>
-                          <td className="border border-slate-300 py-1.5 px-2">{formatCell(sport)}</td>
-                          <td className="border border-slate-300 py-1.5 px-2">{formatCell(house)}</td>
-                          <td className="border border-slate-300 py-1.5 px-1 text-center font-bold">{tAssigns.length}</td>
+                          <td className="border border-slate-300 py-1.5 print:py-1 px-1 text-center font-semibold align-top">{t.session}</td>
+                          <td className="border border-slate-300 py-1.5 print:py-1 px-1.5 align-top">{formatCell(uniform)}</td>
+                          <td className="border border-slate-300 py-1.5 print:py-1 px-1.5 align-top">{formatCell(club)}</td>
+                          <td className="border border-slate-300 py-1.5 print:py-1 px-1.5 align-top">{formatCell(sport)}</td>
+                          <td className="border border-slate-300 py-1.5 print:py-1 px-1.5 align-top">{formatCell(house)}</td>
+                          <td className="border border-slate-300 py-1.5 print:py-1 px-1 text-center font-bold align-top">{tAssigns.length}</td>
                         </tr>
                       );
                     })}
@@ -303,7 +309,7 @@ export const PrintReportModal: React.FC<PrintReportModalProps> = ({
                   return (
                     <div key={catConfig.category} className="space-y-4">
                       {/* Category Header Banner */}
-                      <div className="bg-slate-800 text-white px-4 py-2.5 rounded-lg font-black text-xs uppercase flex items-center justify-between border-l-4 border-indigo-500 shadow-xs print:bg-slate-800 print:text-white page-break-after-avoid">
+                      <div className="bg-slate-800 text-white px-4 py-2.5 rounded-lg font-black text-xs uppercase flex items-center justify-between border-l-4 border-indigo-500 shadow-xs print:bg-slate-800 print:text-white page-break-after-avoid break-after-avoid">
                         <span className="tracking-wide">
                           BAHAGIAN {catIdx + 1}.0: {catConfig.title.toUpperCase()}
                         </span>
@@ -312,7 +318,7 @@ export const PrintReportModal: React.FC<PrintReportModalProps> = ({
                         </span>
                       </div>
 
-                      <div className="space-y-4">
+                      <div className="space-y-4 print:space-y-3">
                         {catUnits.map((unit, unitIdx) => {
                           const uAssigns = assignments.filter(a => a.unitId === unit.id);
                           const morningAssigns = uAssigns
@@ -326,7 +332,7 @@ export const PrintReportModal: React.FC<PrintReportModalProps> = ({
                           const su = uAssigns.find(a => a.role === 'Setiausaha');
 
                           return (
-                            <div key={unit.id} className="border border-slate-400 p-3.5 rounded-lg page-break-inside-avoid shadow-2xs">
+                            <div key={unit.id} className="border border-slate-400 p-3.5 print:p-2.5 rounded-lg page-break-inside-avoid break-inside-avoid shadow-2xs">
                               {/* Header Unit */}
                               <div className="flex justify-between items-center bg-slate-100 p-2 rounded font-bold text-xs uppercase mb-2 border border-slate-300">
                                 <div className="flex items-center gap-2">
@@ -339,8 +345,8 @@ export const PrintReportModal: React.FC<PrintReportModalProps> = ({
                               </div>
 
                               {/* Leadership Line */}
-                              <div className="grid grid-cols-2 gap-2 text-[10px] mb-2 px-1">
-                                <div className="bg-slate-50 p-1.5 rounded border border-slate-200">
+                              <div className="grid grid-cols-2 gap-2 text-[10px] print:text-[9px] mb-2 px-1">
+                                <div className="bg-slate-50 p-1.5 rounded border border-slate-200 break-words">
                                   <b>Ketua Guru Penasihat:</b>{' '}
                                   {ketua ? (
                                     <span className="font-bold text-slate-900">
@@ -350,7 +356,7 @@ export const PrintReportModal: React.FC<PrintReportModalProps> = ({
                                     <span className="text-slate-400 italic">Belum dilantik</span>
                                   )}
                                 </div>
-                                <div className="bg-slate-50 p-1.5 rounded border border-slate-200">
+                                <div className="bg-slate-50 p-1.5 rounded border border-slate-200 break-words">
                                   <b>Setiausaha:</b>{' '}
                                   {su ? (
                                     <span className="font-bold text-slate-900">
@@ -363,7 +369,7 @@ export const PrintReportModal: React.FC<PrintReportModalProps> = ({
                               </div>
 
                               {/* Members lists */}
-                              <div className="grid grid-cols-2 gap-3 text-[10px] pt-2 border-t border-slate-200">
+                              <div className="grid grid-cols-2 gap-3 text-[10px] print:text-[9px] pt-2 border-t border-slate-200">
                                 <div>
                                   <div className="font-bold underline text-amber-800 mb-1">
                                     Guru Sesi Pagi ({morningAssigns.length})
@@ -373,7 +379,7 @@ export const PrintReportModal: React.FC<PrintReportModalProps> = ({
                                   ) : (
                                     <ol className="list-decimal list-inside space-y-0.5 text-slate-700">
                                       {morningAssigns.map(a => (
-                                        <li key={a.id}>
+                                        <li key={a.id} className="break-inside-avoid page-break-inside-avoid break-words">
                                           <span className="font-semibold text-slate-900">{teacherMap.get(a.teacherId)?.name}</span> - <i>{a.role}</i>
                                         </li>
                                       ))}
@@ -389,7 +395,7 @@ export const PrintReportModal: React.FC<PrintReportModalProps> = ({
                                   ) : (
                                     <ol className="list-decimal list-inside space-y-0.5 text-slate-700">
                                       {afternoonAssigns.map(a => (
-                                        <li key={a.id}>
+                                        <li key={a.id} className="break-inside-avoid page-break-inside-avoid break-words">
                                           <span className="font-semibold text-slate-900">{teacherMap.get(a.teacherId)?.name}</span> - <i>{a.role}</i>
                                         </li>
                                       ))}
@@ -428,23 +434,23 @@ export const PrintReportModal: React.FC<PrintReportModalProps> = ({
                   let catGrandTotal = 0;
 
                   return (
-                    <div key={catConfig.category} className="space-y-1.5 page-break-inside-avoid">
-                      <div className="bg-slate-800 text-white px-3 py-1.5 rounded-t-md font-black text-xs uppercase flex items-center justify-between border-l-4 border-indigo-500 print:bg-slate-800 print:text-white">
+                    <div key={catConfig.category} className="space-y-1.5">
+                      <div className="bg-slate-800 text-white px-3 py-1.5 rounded-t-md font-black text-xs uppercase flex items-center justify-between border-l-4 border-indigo-500 print:bg-slate-800 print:text-white page-break-after-avoid break-after-avoid">
                         <span>BAHAGIAN {catIdx + 1}.0: {catConfig.title.toUpperCase()}</span>
                         <span className="text-[10px] font-normal">({catUnits.length} Unit)</span>
                       </div>
 
-                      <table className="w-full text-left border-collapse border border-slate-400 text-[10px]">
-                        <thead>
-                          <tr className="bg-slate-200 text-slate-900 font-bold uppercase text-center">
-                            <th className="border border-slate-400 py-1.5 px-2 w-8">Bil</th>
-                            <th className="border border-slate-400 py-1.5 px-3 text-left">Nama Unit Kokurikulum</th>
-                            <th className="border border-slate-400 py-1.5 px-2 w-14">Kod</th>
-                            <th className="border border-slate-400 py-1.5 px-2 w-20">Guru Pagi (L/P)</th>
-                            <th className="border border-slate-400 py-1.5 px-2 w-20">Guru Petang (L/P)</th>
-                            <th className="border border-slate-400 py-1.5 px-2 w-20">Jumlah (L/P)</th>
-                            <th className="border border-slate-400 py-1.5 px-2 text-left">Ketua Guru Penasihat</th>
-                            <th className="border border-slate-400 py-1.5 px-2 text-left">Setiausaha</th>
+                      <table className="w-full text-left border-collapse border border-slate-400 text-[10px] print:text-[8.5px] print:leading-tight table-fixed">
+                        <thead className="print:table-header-group">
+                          <tr className="bg-slate-200 text-slate-900 font-bold uppercase text-center break-inside-avoid page-break-inside-avoid">
+                            <th className="border border-slate-400 py-1.5 px-1 w-[4%]">Bil</th>
+                            <th className="border border-slate-400 py-1.5 px-2 text-left w-[22%]">Nama Unit Kokurikulum</th>
+                            <th className="border border-slate-400 py-1.5 px-1 w-[8%]">Kod</th>
+                            <th className="border border-slate-400 py-1.5 px-1 w-[11%]">Guru Pagi (L/P)</th>
+                            <th className="border border-slate-400 py-1.5 px-1 w-[11%]">Guru Petang (L/P)</th>
+                            <th className="border border-slate-400 py-1.5 px-1 w-[10%]">Jumlah (L/P)</th>
+                            <th className="border border-slate-400 py-1.5 px-2 text-left w-[17%]">Ketua Guru Penasihat</th>
+                            <th className="border border-slate-400 py-1.5 px-2 text-left w-[17%]">Setiausaha</th>
                           </tr>
                         </thead>
                         <tbody>
@@ -478,32 +484,32 @@ export const PrintReportModal: React.FC<PrintReportModalProps> = ({
                             catGrandTotal += uAssigns.length;
 
                             return (
-                              <tr key={u.id} className={i % 2 === 0 ? 'bg-white' : 'bg-slate-50'}>
-                                <td className="border border-slate-300 py-1.5 px-2 text-center font-bold">{i + 1}</td>
-                                <td className="border border-slate-300 py-1.5 px-3 font-semibold text-slate-900">{u.name}</td>
-                                <td className="border border-slate-300 py-1.5 px-2 text-center font-mono font-bold text-slate-600">{u.code}</td>
-                                <td className="border border-slate-300 py-1.5 px-2 text-center font-bold text-amber-900">
-                                  {m} <span className="text-[9px] font-normal text-slate-500">({mL}L/{mP}P)</span>
+                              <tr key={u.id} className={`break-inside-avoid page-break-inside-avoid ${i % 2 === 0 ? 'bg-white' : 'bg-slate-50'}`}>
+                                <td className="border border-slate-300 py-1.5 print:py-1 px-1 text-center font-bold align-top">{i + 1}</td>
+                                <td className="border border-slate-300 py-1.5 print:py-1 px-2 print:px-1.5 font-semibold text-slate-900 break-words align-top">{u.name}</td>
+                                <td className="border border-slate-300 py-1.5 print:py-1 px-2 print:px-1 text-center font-mono font-bold text-slate-600 break-words align-top">{u.code}</td>
+                                <td className="border border-slate-300 py-1.5 print:py-1 px-2 print:px-1 text-center font-bold text-amber-900 break-words align-top">
+                                  {m} <span className="text-[9px] print:text-[7.5px] font-normal text-slate-500">({mL}L/{mP}P)</span>
                                 </td>
-                                <td className="border border-slate-300 py-1.5 px-2 text-center font-bold text-indigo-900">
-                                  {a} <span className="text-[9px] font-normal text-slate-500">({aL}L/{aP}P)</span>
+                                <td className="border border-slate-300 py-1.5 print:py-1 px-2 print:px-1 text-center font-bold text-indigo-900 break-words align-top">
+                                  {a} <span className="text-[9px] print:text-[7.5px] font-normal text-slate-500">({aL}L/{aP}P)</span>
                                 </td>
-                                <td className="border border-slate-300 py-1.5 px-2 text-center font-black text-slate-900">
-                                  {uAssigns.length} <span className="text-[9px] font-normal text-slate-500">({totalL}L/{totalP}P)</span>
+                                <td className="border border-slate-300 py-1.5 print:py-1 px-2 print:px-1 text-center font-black text-slate-900 break-words align-top">
+                                  {uAssigns.length} <span className="text-[9px] print:text-[7.5px] font-normal text-slate-500">({totalL}L/{totalP}P)</span>
                                 </td>
-                                <td className="border border-slate-300 py-1.5 px-2">
+                                <td className="border border-slate-300 py-1.5 print:py-1 px-2 print:px-1.5 break-words align-top">
                                   {ketua ? (
                                     <span className="font-semibold text-slate-800">
-                                      {teacherMap.get(ketua.teacherId)?.name} <span className="text-[9px] text-slate-500">({ketua.session})</span>
+                                      {teacherMap.get(ketua.teacherId)?.name} <span className="text-[9px] print:text-[7.5px] text-slate-500">({ketua.session})</span>
                                     </span>
                                   ) : (
                                     <span className="text-slate-400 italic">-</span>
                                   )}
                                 </td>
-                                <td className="border border-slate-300 py-1.5 px-2">
+                                <td className="border border-slate-300 py-1.5 print:py-1 px-2 print:px-1.5 break-words align-top">
                                   {su ? (
                                     <span className="font-semibold text-slate-800">
-                                      {teacherMap.get(su.teacherId)?.name} <span className="text-[9px] text-slate-500">({su.session})</span>
+                                      {teacherMap.get(su.teacherId)?.name} <span className="text-[9px] print:text-[7.5px] text-slate-500">({su.session})</span>
                                     </span>
                                   ) : (
                                     <span className="text-slate-400 italic">-</span>
@@ -514,20 +520,20 @@ export const PrintReportModal: React.FC<PrintReportModalProps> = ({
                           })}
 
                           {/* Subtotal Row for this Category */}
-                          <tr className="bg-slate-100 font-bold text-slate-900 border-t-2 border-slate-400">
-                            <td colSpan={3} className="border border-slate-300 py-1.5 px-3 text-right uppercase text-[10px]">
+                          <tr className="bg-slate-100 font-bold text-slate-900 border-t-2 border-slate-400 break-inside-avoid page-break-inside-avoid">
+                            <td colSpan={3} className="border border-slate-300 py-1.5 print:py-1 px-3 print:px-2 text-right uppercase text-[10px] print:text-[8.5px]">
                               Subjumlah {catConfig.title}:
                             </td>
-                            <td className="border border-slate-300 py-1.5 px-2 text-center font-black text-amber-900 text-[10px]">
-                              {catMorningTotal} <span className="text-[9px] font-normal">({catMorningMale}L/{catMorningFemale}P)</span>
+                            <td className="border border-slate-300 py-1.5 print:py-1 px-2 print:px-1 text-center font-black text-amber-900 text-[10px] print:text-[8.5px]">
+                              {catMorningTotal} <span className="text-[9px] print:text-[7.5px] font-normal">({catMorningMale}L/{catMorningFemale}P)</span>
                             </td>
-                            <td className="border border-slate-300 py-1.5 px-2 text-center font-black text-indigo-900 text-[10px]">
-                              {catAfternoonTotal} <span className="text-[9px] font-normal">({catAfternoonMale}L/{catAfternoonFemale}P)</span>
+                            <td className="border border-slate-300 py-1.5 print:py-1 px-2 print:px-1 text-center font-black text-indigo-900 text-[10px] print:text-[8.5px]">
+                              {catAfternoonTotal} <span className="text-[9px] print:text-[7.5px] font-normal">({catAfternoonMale}L/{catAfternoonFemale}P)</span>
                             </td>
-                            <td className="border border-slate-300 py-1.5 px-2 text-center font-black text-slate-900 text-[10px]">
+                            <td className="border border-slate-300 py-1.5 print:py-1 px-2 print:px-1 text-center font-black text-slate-900 text-[10px] print:text-[8.5px]">
                               {catGrandTotal}
                             </td>
-                            <td colSpan={2} className="border border-slate-300 py-1.5 px-2 text-slate-500 italic text-[9px]">
+                            <td colSpan={2} className="border border-slate-300 py-1.5 print:py-1 px-2 print:px-1.5 text-slate-500 italic text-[9px] print:text-[8px]">
                               {catUnits.length} unit berdaftar
                             </td>
                           </tr>
@@ -539,20 +545,20 @@ export const PrintReportModal: React.FC<PrintReportModalProps> = ({
 
                 {/* Overall Summary Row / Table when viewing all categories */}
                 {categoryFilter === 'Semua' && (
-                  <div className="mt-6 border-2 border-slate-700 rounded-lg overflow-hidden page-break-inside-avoid">
+                  <div className="mt-6 border-2 border-slate-700 rounded-lg overflow-hidden page-break-inside-avoid break-inside-avoid">
                     <div className="bg-slate-800 text-white px-3 py-2 font-black text-xs uppercase flex items-center justify-between">
                       <span>RINGKASAN KESELURUHAN AGIHAN KOKURIKULUM MENGIKUT KATEGORI</span>
                       <span className="text-[10px] font-normal">{units.length} Unit Keseluruhan</span>
                     </div>
-                    <table className="w-full text-left border-collapse text-[10px]">
-                      <thead>
-                        <tr className="bg-slate-200 text-slate-900 font-bold uppercase text-center border-b border-slate-300">
-                          <th className="py-1.5 px-2 w-8 border-r border-slate-300">Bil</th>
-                          <th className="py-1.5 px-3 text-left border-r border-slate-300">Kategori Unit</th>
-                          <th className="py-1.5 px-2 w-20 border-r border-slate-300">Bilangan Unit</th>
-                          <th className="py-1.5 px-2 w-28 border-r border-slate-300">Guru Sesi Pagi</th>
-                          <th className="py-1.5 px-2 w-28 border-r border-slate-300">Guru Sesi Petang</th>
-                          <th className="py-1.5 px-2 w-24">Jumlah Agihan</th>
+                    <table className="w-full text-left border-collapse text-[10px] print:text-[8.5px] print:leading-tight table-fixed">
+                      <thead className="print:table-header-group">
+                        <tr className="bg-slate-200 text-slate-900 font-bold uppercase text-center border-b border-slate-300 break-inside-avoid page-break-inside-avoid">
+                          <th className="py-1.5 print:py-1 px-2 w-[6%] border-r border-slate-300">Bil</th>
+                          <th className="py-1.5 print:py-1 px-3 text-left w-[32%] border-r border-slate-300">Kategori Unit</th>
+                          <th className="py-1.5 print:py-1 px-2 w-[14%] border-r border-slate-300">Bilangan Unit</th>
+                          <th className="py-1.5 print:py-1 px-2 w-[17%] border-r border-slate-300">Guru Sesi Pagi</th>
+                          <th className="py-1.5 print:py-1 px-2 w-[17%] border-r border-slate-300">Guru Sesi Petang</th>
+                          <th className="py-1.5 print:py-1 px-2 w-[14%]">Jumlah Agihan</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -572,30 +578,30 @@ export const PrintReportModal: React.FC<PrintReportModalProps> = ({
                           const aPCount = aAssigns.filter(a => teacherMap.get(a.teacherId)?.gender === 'P').length;
 
                           return (
-                            <tr key={cat.category} className={idx % 2 === 0 ? 'bg-white' : 'bg-slate-50'}>
-                              <td className="py-1.5 px-2 text-center font-bold border-r border-slate-300 border-b border-slate-200">{idx + 1}</td>
-                              <td className="py-1.5 px-3 font-semibold text-slate-900 border-r border-slate-300 border-b border-slate-200">{cat.title}</td>
-                              <td className="py-1.5 px-2 text-center font-bold text-slate-700 border-r border-slate-300 border-b border-slate-200">{catUnits.length}</td>
-                              <td className="py-1.5 px-2 text-center font-bold text-amber-900 border-r border-slate-300 border-b border-slate-200">
-                                {mCount} <span className="text-[9px] font-normal text-slate-500">({mLCount}L/{mPCount}P)</span>
+                            <tr key={cat.category} className={`break-inside-avoid page-break-inside-avoid ${idx % 2 === 0 ? 'bg-white' : 'bg-slate-50'}`}>
+                              <td className="py-1.5 print:py-1 px-2 text-center font-bold border-r border-slate-300 border-b border-slate-200">{idx + 1}</td>
+                              <td className="py-1.5 print:py-1 px-3 font-semibold text-slate-900 border-r border-slate-300 border-b border-slate-200 break-words">{cat.title}</td>
+                              <td className="py-1.5 print:py-1 px-2 text-center font-bold text-slate-700 border-r border-slate-300 border-b border-slate-200">{catUnits.length}</td>
+                              <td className="py-1.5 print:py-1 px-2 text-center font-bold text-amber-900 border-r border-slate-300 border-b border-slate-200 break-words">
+                                {mCount} <span className="text-[9px] print:text-[7.5px] font-normal text-slate-500">({mLCount}L/{mPCount}P)</span>
                               </td>
-                              <td className="py-1.5 px-2 text-center font-bold text-indigo-900 border-r border-slate-300 border-b border-slate-200">
-                                {aCount} <span className="text-[9px] font-normal text-slate-500">({aLCount}L/{aPCount}P)</span>
+                              <td className="py-1.5 print:py-1 px-2 text-center font-bold text-indigo-900 border-r border-slate-300 border-b border-slate-200 break-words">
+                                {aCount} <span className="text-[9px] print:text-[7.5px] font-normal text-slate-500">({aLCount}L/{aPCount}P)</span>
                               </td>
-                              <td className="py-1.5 px-2 text-center font-black text-slate-900 border-b border-slate-200">{catAssigns.length}</td>
+                              <td className="py-1.5 print:py-1 px-2 text-center font-black text-slate-900 border-b border-slate-200">{catAssigns.length}</td>
                             </tr>
                           );
                         })}
-                        <tr className="bg-slate-100 text-slate-900 font-black border-t-2 border-slate-400">
-                          <td colSpan={2} className="py-2 px-3 text-right uppercase border-r border-slate-300">JUMLAH KESELURUHAN:</td>
-                          <td className="py-2 px-2 text-center border-r border-slate-300">{units.length}</td>
-                          <td className="py-2 px-2 text-center text-amber-900 border-r border-slate-300">
+                        <tr className="bg-slate-100 text-slate-900 font-black border-t-2 border-slate-400 break-inside-avoid page-break-inside-avoid">
+                          <td colSpan={2} className="py-2 print:py-1.5 px-3 text-right uppercase border-r border-slate-300">JUMLAH KESELURUHAN:</td>
+                          <td className="py-2 print:py-1.5 px-2 text-center border-r border-slate-300">{units.length}</td>
+                          <td className="py-2 print:py-1.5 px-2 text-center text-amber-900 border-r border-slate-300">
                             {assignments.filter(a => a.session === 'Pagi').length}
                           </td>
-                          <td className="py-2 px-2 text-center text-indigo-900 border-r border-slate-300">
+                          <td className="py-2 print:py-1.5 px-2 text-center text-indigo-900 border-r border-slate-300">
                             {assignments.filter(a => a.session === 'Petang').length}
                           </td>
-                          <td className="py-2 px-2 text-center text-emerald-800 text-xs">{assignments.length}</td>
+                          <td className="py-2 print:py-1.5 px-2 text-center text-emerald-800 text-xs print:text-[9px]">{assignments.length}</td>
                         </tr>
                       </tbody>
                     </table>
@@ -605,7 +611,7 @@ export const PrintReportModal: React.FC<PrintReportModalProps> = ({
             )}
 
             {/* Official Signatures Section */}
-            <div className="mt-12 pt-6 border-t border-slate-300 grid grid-cols-2 gap-8 page-break-inside-avoid text-[11px]">
+            <div className="mt-12 print:mt-6 pt-6 print:pt-4 border-t border-slate-300 grid grid-cols-2 gap-8 page-break-inside-avoid break-inside-avoid text-[11px]">
               <div>
                 <div className="text-slate-500 mb-1">Disediakan oleh:</div>
                 <div className="h-16 border-b border-dashed border-slate-400 mb-2"></div>
