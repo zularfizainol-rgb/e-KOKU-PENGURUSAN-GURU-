@@ -579,7 +579,7 @@ export const UnitManagerView: React.FC<UnitManagerViewProps> = ({
                   type="text"
                   value={unitSearchQuery}
                   onChange={e => setUnitSearchQuery(e.target.value)}
-                  placeholder="Cari nama atau kod unit..."
+                  placeholder="Cari nama unit..."
                   className="w-full pl-9 pr-8 py-2 text-xs font-semibold rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-hidden focus:ring-2 focus:ring-emerald-500"
                 />
                 {unitSearchQuery && (
@@ -701,22 +701,13 @@ export const UnitManagerView: React.FC<UnitManagerViewProps> = ({
                       : 'bg-slate-50/80 dark:bg-slate-800/80 hover:bg-emerald-50/40 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-100 border-slate-200 dark:border-slate-700 hover:border-emerald-400 dark:hover:border-emerald-500 shadow-xs hover:shadow-md'
                   }`}
                 >
-                  {/* Bahagian Atas Kad: Warna, Kod & Bilangan Guru */}
+                  {/* Bahagian Atas Kad: Warna & Bilangan Guru */}
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
                       <span
                         className="w-4 h-4 rounded-full shrink-0 shadow-xs border-2 border-white/60 dark:border-slate-700"
                         style={{ backgroundColor: unit.color || '#10b981' }}
                       />
-                      <span
-                        className={`text-xs font-mono font-black px-2 py-0.5 rounded-lg ${
-                          isSelected
-                            ? 'bg-white/20 text-white'
-                            : 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300'
-                        }`}
-                      >
-                        {unit.code}
-                      </span>
                     </div>
 
                     <div className="flex items-center gap-1.5">
@@ -806,16 +797,13 @@ export const UnitManagerView: React.FC<UnitManagerViewProps> = ({
               className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl flex items-center justify-center text-white font-black text-2xl sm:text-3xl shadow-md shrink-0 uppercase"
               style={{ backgroundColor: activeUnit.color || '#059669' }}
             >
-              {activeUnit.code.slice(0, 3)}
+              <ShieldCheck className="w-8 h-8 sm:w-10 sm:h-10" />
             </div>
 
             <div className="space-y-1.5 flex-1">
               <div className="flex items-center gap-2.5 flex-wrap">
                 <span className={`text-xs font-extrabold px-3 py-1 rounded-xl border ${categoryBadge.bg} ${categoryBadge.text}`}>
                   {categoryBadge.label}
-                </span>
-                <span className="text-xs font-mono font-bold px-2.5 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
-                  KOD: {activeUnit.code}
                 </span>
 
                 {/* Butang Kemaskini & Padam Unit (Untuk Semua Unit Lama & Baru) */}

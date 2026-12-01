@@ -427,7 +427,7 @@ export const SessionStatsView: React.FC<SessionStatsViewProps> = ({
             <thead>
               <tr className="bg-slate-100/90 dark:bg-slate-800/90 text-slate-700 dark:text-slate-300 uppercase tracking-wider font-extrabold border-b border-slate-200 dark:border-slate-700 text-[11px]">
                 <th className="py-3 px-3 w-12 text-center">Bil</th>
-                <th className="py-3 px-4 min-w-[220px]">Nama Unit &amp; Kod</th>
+                <th className="py-3 px-4 min-w-[220px]">Nama Unit</th>
                 <th className="py-3 px-3 min-w-[150px]">Kategori Unit</th>
                 <th className="py-3 px-3 text-center min-w-[110px] bg-amber-50/50 dark:bg-amber-950/20">
                   <div className="flex items-center justify-center gap-1">
@@ -516,9 +516,6 @@ export const SessionStatsView: React.FC<SessionStatsViewProps> = ({
                         <td className="py-3 px-4">
                           <div className="font-extrabold text-slate-900 dark:text-slate-100 text-xs">
                             {unit.name}
-                          </div>
-                          <div className="text-[11px] font-mono text-slate-400 mt-0.5">
-                            {unit.code}
                           </div>
                         </td>
 

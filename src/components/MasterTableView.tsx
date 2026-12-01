@@ -1645,16 +1645,11 @@ const CategoryUnitPickerModal: React.FC<CategoryUnitPickerModalProps> = ({
                 onChange={e => setSelectedUnitId(e.target.value)}
                 className="w-full text-xs font-bold px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white cursor-pointer shadow-xs focus:ring-2 focus:ring-emerald-500"
               >
-                {categoryUnits.map(u => {
-                  // Elakkan pengulangan akronim atau warna jika nama unit sudah mengandungi kurungan (cth: BSMM atau Merah)
-                  const hasParenthesis = u.name.includes('(') && u.name.includes(')');
-                  const displayName = hasParenthesis || !u.code ? u.name : `${u.name} (${u.code})`;
-                  return (
-                    <option key={u.id} value={u.id}>
-                      {displayName}
-                    </option>
-                  );
-                })}
+                {categoryUnits.map(u => (
+                  <option key={u.id} value={u.id}>
+                    {u.name}
+                  </option>
+                ))}
               </select>
             )}
 
