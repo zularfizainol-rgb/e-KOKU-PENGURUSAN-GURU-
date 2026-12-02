@@ -217,13 +217,13 @@ export const PrintReportModal: React.FC<PrintReportModalProps> = ({
             </div>
 
             {/* Document Title */}
-            <div className="text-center mb-6 print:mb-3">
-              <h2 className="text-sm font-extrabold uppercase underline tracking-wide">
+            <div className="text-center mb-6 print:mb-3.5">
+              <h2 className="text-sm sm:text-base print:text-[15px] font-extrabold uppercase underline tracking-wide">
                 {reportType === 'MASTER' && 'JADUAL INDUK AGIHAN TUGAS GURU KOKURIKULUM'}
                 {reportType === 'UNITS' && 'SENARAI JAWATANKUASA GURU PENASIHAT MENGIKUT UNIT KOKURIKULUM'}
                 {reportType === 'STATS' && 'LAPORAN STATISTIK DAN ANALISIS AGIHAN GURU SESI PAGI & PETANG'}
               </h2>
-              <div className="text-[10px] text-slate-500 mt-1">
+              <div className="text-[11px] print:text-[10.5px] text-slate-500 mt-1">
                 Tarikh Cetakan: {new Date().toLocaleDateString('ms-MY', { day: 'numeric', month: 'long', year: 'numeric' })} • Tapis Sesi: {sessionFilter} {categoryFilter !== 'Semua' ? `• Kategori: ${CATEGORY_CONFIG.find(c => c.category === categoryFilter)?.title}` : '• Semua Kategori'}
               </div>
             </div>
@@ -231,7 +231,7 @@ export const PrintReportModal: React.FC<PrintReportModalProps> = ({
             {/* REPORT TYPE 1: MASTER TABLE */}
             {reportType === 'MASTER' && (
               <div className="overflow-x-auto print:overflow-visible">
-                <table className="w-full text-left border-collapse border border-slate-400 text-[10px] print:text-[8.5px] print:leading-tight table-fixed">
+                <table className="w-full text-left border-collapse border border-slate-400 text-[11px] print:text-[10px] print:leading-snug table-fixed">
                   <thead className="print:table-header-group">
                     <tr className="bg-slate-200 text-slate-900 uppercase font-bold text-center break-inside-avoid page-break-inside-avoid">
                       <th className="border border-slate-400 py-2 print:py-1.5 px-1 w-[4%]">Bil</th>
@@ -261,7 +261,7 @@ export const PrintReportModal: React.FC<PrintReportModalProps> = ({
                         return (
                           <div className="break-words">
                             <div className="font-semibold text-slate-900 leading-tight">{u?.name}</div>
-                            <div className={`text-[9px] print:text-[7.5px] leading-tight ${isLeader ? 'font-bold text-red-700' : isSU ? 'font-semibold text-blue-800' : 'text-slate-600'}`}>
+                            <div className={`text-[9.5px] print:text-[8.5px] leading-tight mt-0.5 ${isLeader ? 'font-bold text-red-700' : isSU ? 'font-semibold text-blue-800' : 'text-slate-600'}`}>
                               ({assign.role} - {assign.session})
                             </div>
                           </div>
@@ -276,7 +276,7 @@ export const PrintReportModal: React.FC<PrintReportModalProps> = ({
                           <td className="border border-slate-300 py-1.5 print:py-1 px-1 text-center font-bold align-top">{idx + 1}</td>
                           <td className="border border-slate-300 py-1.5 print:py-1 px-1.5 align-top break-words">
                             <div className="font-bold text-slate-900 leading-tight">{t.name}</div>
-                            <div className="text-[9px] print:text-[7.5px] text-slate-500 flex flex-wrap items-center gap-x-1 gap-y-0.5 mt-0.5 leading-tight">
+                            <div className="text-[9.5px] print:text-[8.5px] text-slate-500 flex flex-wrap items-center gap-x-1 gap-y-0.5 mt-0.5 leading-tight">
                               <span>{t.gender === 'L' ? 'Lelaki' : 'Perempuan'}</span>
                               <span>•</span>
                               <span className="font-semibold text-emerald-700">{formatTeacherGrade(t.grade)}</span>
@@ -309,11 +309,11 @@ export const PrintReportModal: React.FC<PrintReportModalProps> = ({
                   return (
                     <div key={catConfig.category} className="space-y-4">
                       {/* Category Header Banner */}
-                      <div className="bg-slate-800 text-white px-4 py-2.5 rounded-lg font-black text-xs uppercase flex items-center justify-between border-l-4 border-indigo-500 shadow-xs print:bg-slate-800 print:text-white page-break-after-avoid break-after-avoid">
+                      <div className="bg-slate-800 text-white px-4 py-2.5 rounded-lg font-black text-xs sm:text-sm print:text-[12px] uppercase flex items-center justify-between border-l-4 border-indigo-500 shadow-xs print:bg-slate-800 print:text-white page-break-after-avoid break-after-avoid">
                         <span className="tracking-wide">
                           BAHAGIAN {catIdx + 1}.0: {catConfig.title.toUpperCase()}
                         </span>
-                        <span className="text-[10px] font-medium bg-slate-700/80 px-2.5 py-0.5 rounded-full">
+                        <span className="text-[11px] font-medium bg-slate-700/80 px-2.5 py-0.5 rounded-full">
                           {catUnits.length} Unit Berdaftar
                         </span>
                       </div>
@@ -321,6 +321,20 @@ export const PrintReportModal: React.FC<PrintReportModalProps> = ({
                       <div className="space-y-4 print:space-y-3">
                         {catUnits.map((unit, unitIdx) => {
                           const uAssigns = assignments.filter(a => a.unitId === unit.id);
+                          const isChairRole = (role: string) => {
+                            const r = role.trim().toLowerCase();
+                            return r === 'ketua guru penasihat' || r === 'pengerusi';
+                          };
+                          const isSecretaryRole = (role: string) => {
+                            return role.trim().toLowerCase() === 'setiausaha';
+                          };
+
+                          const ketuaList = uAssigns.filter(a => isChairRole(a.role));
+                          const suList = uAssigns.filter(a => isSecretaryRole(a.role));
+                          const leaderTeacherIds = new Set(
+                            [...ketuaList, ...suList].map(a => a.teacherId)
+                          );
+
                           const morningAssigns = uAssigns
                             .filter(a => a.session === 'Pagi')
                             .sort((a, b) => (teacherMap.get(a.teacherId)?.name || '').localeCompare(teacherMap.get(b.teacherId)?.name || '', 'ms', { sensitivity: 'base' }));
@@ -328,39 +342,49 @@ export const PrintReportModal: React.FC<PrintReportModalProps> = ({
                             .filter(a => a.session === 'Petang')
                             .sort((a, b) => (teacherMap.get(a.teacherId)?.name || '').localeCompare(teacherMap.get(b.teacherId)?.name || '', 'ms', { sensitivity: 'base' }));
 
-                          const ketua = uAssigns.find(a => a.role === 'Ketua Guru Penasihat');
-                          const su = uAssigns.find(a => a.role === 'Setiausaha');
+                          const morningAjkAssigns = morningAssigns.filter(a => !leaderTeacherIds.has(a.teacherId));
+                          const afternoonAjkAssigns = afternoonAssigns.filter(a => !leaderTeacherIds.has(a.teacherId));
 
                           return (
-                            <div key={unit.id} className="border border-slate-400 p-3.5 print:p-2.5 rounded-lg page-break-inside-avoid break-inside-avoid shadow-2xs">
+                            <div key={unit.id} className="border border-slate-400 p-3.5 print:p-3 rounded-lg page-break-inside-avoid break-inside-avoid shadow-2xs">
                               {/* Header Unit */}
-                              <div className="flex justify-between items-center bg-slate-100 p-2 rounded font-bold text-xs uppercase mb-2 border border-slate-300">
+                              <div className="flex justify-between items-center bg-slate-100 p-2.5 rounded font-bold text-xs sm:text-sm print:text-[12px] uppercase mb-2.5 border border-slate-300">
                                 <div className="flex items-center gap-2">
                                   <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: unit.color || '#4f46e5' }} />
                                   <span className="text-slate-900">{catIdx + 1}.{unitIdx + 1} {unit.name}</span>
                                 </div>
-                                <span className="text-[10px] text-slate-700 font-extrabold">
+                                <span className="text-[11px] print:text-[10.5px] text-slate-700 font-extrabold">
                                   Jumlah Guru: {uAssigns.length} (Pagi: {morningAssigns.length}, Petang: {afternoonAssigns.length})
                                 </span>
                               </div>
 
                               {/* Leadership Line */}
-                              <div className="grid grid-cols-2 gap-2 text-[10px] print:text-[9px] mb-2 px-1">
-                                <div className="bg-slate-50 p-1.5 rounded border border-slate-200 break-words">
+                              <div className="grid grid-cols-2 gap-2 text-[11px] print:text-[11px] leading-snug mb-2.5 px-1">
+                                <div className="bg-slate-50 p-2 rounded border border-slate-200 break-words">
                                   <b>Ketua Guru Penasihat:</b>{' '}
-                                  {ketua ? (
+                                  {ketuaList.length > 0 ? (
                                     <span className="font-bold text-slate-900">
-                                      {teacherMap.get(ketua.teacherId)?.name} ({ketua.session})
+                                      {ketuaList.map((k, idx) => (
+                                        <React.Fragment key={k.id}>
+                                          {idx > 0 && ', '}
+                                          {teacherMap.get(k.teacherId)?.name} ({k.session})
+                                        </React.Fragment>
+                                      ))}
                                     </span>
                                   ) : (
                                     <span className="text-slate-400 italic">Belum dilantik</span>
                                   )}
                                 </div>
-                                <div className="bg-slate-50 p-1.5 rounded border border-slate-200 break-words">
+                                <div className="bg-slate-50 p-2 rounded border border-slate-200 break-words">
                                   <b>Setiausaha:</b>{' '}
-                                  {su ? (
+                                  {suList.length > 0 ? (
                                     <span className="font-bold text-slate-900">
-                                      {teacherMap.get(su.teacherId)?.name} ({su.session})
+                                      {suList.map((s, idx) => (
+                                        <React.Fragment key={s.id}>
+                                          {idx > 0 && ', '}
+                                          {teacherMap.get(s.teacherId)?.name} ({s.session})
+                                        </React.Fragment>
+                                      ))}
                                     </span>
                                   ) : (
                                     <span className="text-slate-400 italic">Belum dilantik</span>
@@ -368,17 +392,19 @@ export const PrintReportModal: React.FC<PrintReportModalProps> = ({
                                 </div>
                               </div>
 
-                              {/* Members lists */}
-                              <div className="grid grid-cols-2 gap-3 text-[10px] print:text-[9px] pt-2 border-t border-slate-200">
+                              {/* Members lists (Excluding Ketua/Pengerusi & Setiausaha) */}
+                              <div className="grid grid-cols-2 gap-3 text-[11px] print:text-[10.5px] leading-snug pt-2 border-t border-slate-200">
                                 <div>
                                   <div className="font-bold underline text-amber-800 mb-1">
-                                    Guru Sesi Pagi ({morningAssigns.length})
+                                    AJK Sesi Pagi ({morningAjkAssigns.length})
                                   </div>
-                                  {morningAssigns.length === 0 ? (
-                                    <div className="text-slate-400 italic text-[9px]">Tiada guru sesi pagi</div>
+                                  {morningAjkAssigns.length === 0 ? (
+                                    <div className="text-slate-400 italic text-[10px]">
+                                      {morningAssigns.length > 0 ? 'Tiada AJK tambahan sesi pagi' : 'Tiada guru sesi pagi'}
+                                    </div>
                                   ) : (
-                                    <ol className="list-decimal list-inside space-y-0.5 text-slate-700">
-                                      {morningAssigns.map(a => (
+                                    <ol className="list-decimal list-inside space-y-1 text-slate-700">
+                                      {morningAjkAssigns.map(a => (
                                         <li key={a.id} className="break-inside-avoid page-break-inside-avoid break-words">
                                           <span className="font-semibold text-slate-900">{teacherMap.get(a.teacherId)?.name}</span> - <i>{a.role}</i>
                                         </li>
@@ -388,13 +414,15 @@ export const PrintReportModal: React.FC<PrintReportModalProps> = ({
                                 </div>
                                 <div>
                                   <div className="font-bold underline text-indigo-800 mb-1">
-                                    Guru Sesi Petang ({afternoonAssigns.length})
+                                    AJK Sesi Petang ({afternoonAjkAssigns.length})
                                   </div>
-                                  {afternoonAssigns.length === 0 ? (
-                                    <div className="text-slate-400 italic text-[9px]">Tiada guru sesi petang</div>
+                                  {afternoonAjkAssigns.length === 0 ? (
+                                    <div className="text-slate-400 italic text-[10px]">
+                                      {afternoonAssigns.length > 0 ? 'Tiada AJK tambahan sesi petang' : 'Tiada guru sesi petang'}
+                                    </div>
                                   ) : (
-                                    <ol className="list-decimal list-inside space-y-0.5 text-slate-700">
-                                      {afternoonAssigns.map(a => (
+                                    <ol className="list-decimal list-inside space-y-1 text-slate-700">
+                                      {afternoonAjkAssigns.map(a => (
                                         <li key={a.id} className="break-inside-avoid page-break-inside-avoid break-words">
                                           <span className="font-semibold text-slate-900">{teacherMap.get(a.teacherId)?.name}</span> - <i>{a.role}</i>
                                         </li>
@@ -435,12 +463,12 @@ export const PrintReportModal: React.FC<PrintReportModalProps> = ({
 
                   return (
                     <div key={catConfig.category} className="space-y-1.5">
-                      <div className="bg-slate-800 text-white px-3 py-1.5 rounded-t-md font-black text-xs uppercase flex items-center justify-between border-l-4 border-indigo-500 print:bg-slate-800 print:text-white page-break-after-avoid break-after-avoid">
+                      <div className="bg-slate-800 text-white px-3 py-1.5 rounded-t-md font-black text-xs sm:text-sm print:text-[12px] uppercase flex items-center justify-between border-l-4 border-indigo-500 print:bg-slate-800 print:text-white page-break-after-avoid break-after-avoid">
                         <span>BAHAGIAN {catIdx + 1}.0: {catConfig.title.toUpperCase()}</span>
-                        <span className="text-[10px] font-normal">({catUnits.length} Unit)</span>
+                        <span className="text-[11px] font-normal">({catUnits.length} Unit)</span>
                       </div>
 
-                      <table className="w-full text-left border-collapse border border-slate-400 text-[10px] print:text-[8.5px] print:leading-tight table-fixed">
+                      <table className="w-full text-left border-collapse border border-slate-400 text-[11px] print:text-[10px] print:leading-snug table-fixed">
                         <thead className="print:table-header-group">
                           <tr className="bg-slate-200 text-slate-900 font-bold uppercase text-center break-inside-avoid page-break-inside-avoid">
                             <th className="border border-slate-400 py-1.5 px-1 w-[4%]">Bil</th>
@@ -487,18 +515,18 @@ export const PrintReportModal: React.FC<PrintReportModalProps> = ({
                                 <td className="border border-slate-300 py-1.5 print:py-1 px-1 text-center font-bold align-top">{i + 1}</td>
                                 <td className="border border-slate-300 py-1.5 print:py-1 px-2 print:px-1.5 font-semibold text-slate-900 break-words align-top">{u.name}</td>
                                 <td className="border border-slate-300 py-1.5 print:py-1 px-2 print:px-1 text-center font-bold text-amber-900 break-words align-top">
-                                  {m} <span className="text-[9px] print:text-[7.5px] font-normal text-slate-500">({mL}L/{mP}P)</span>
+                                  {m} <span className="text-[9.5px] print:text-[8.5px] font-normal text-slate-500">({mL}L/{mP}P)</span>
                                 </td>
                                 <td className="border border-slate-300 py-1.5 print:py-1 px-2 print:px-1 text-center font-bold text-indigo-900 break-words align-top">
-                                  {a} <span className="text-[9px] print:text-[7.5px] font-normal text-slate-500">({aL}L/{aP}P)</span>
+                                  {a} <span className="text-[9.5px] print:text-[8.5px] font-normal text-slate-500">({aL}L/{aP}P)</span>
                                 </td>
                                 <td className="border border-slate-300 py-1.5 print:py-1 px-2 print:px-1 text-center font-black text-slate-900 break-words align-top">
-                                  {uAssigns.length} <span className="text-[9px] print:text-[7.5px] font-normal text-slate-500">({totalL}L/{totalP}P)</span>
+                                  {uAssigns.length} <span className="text-[9.5px] print:text-[8.5px] font-normal text-slate-500">({totalL}L/{totalP}P)</span>
                                 </td>
                                 <td className="border border-slate-300 py-1.5 print:py-1 px-2 print:px-1.5 break-words align-top">
                                   {ketua ? (
                                     <span className="font-semibold text-slate-800">
-                                      {teacherMap.get(ketua.teacherId)?.name} <span className="text-[9px] print:text-[7.5px] text-slate-500">({ketua.session})</span>
+                                      {teacherMap.get(ketua.teacherId)?.name} <span className="text-[9.5px] print:text-[8.5px] text-slate-500">({ketua.session})</span>
                                     </span>
                                   ) : (
                                     <span className="text-slate-400 italic">-</span>
@@ -507,7 +535,7 @@ export const PrintReportModal: React.FC<PrintReportModalProps> = ({
                                 <td className="border border-slate-300 py-1.5 print:py-1 px-2 print:px-1.5 break-words align-top">
                                   {su ? (
                                     <span className="font-semibold text-slate-800">
-                                      {teacherMap.get(su.teacherId)?.name} <span className="text-[9px] print:text-[7.5px] text-slate-500">({su.session})</span>
+                                      {teacherMap.get(su.teacherId)?.name} <span className="text-[9.5px] print:text-[8.5px] text-slate-500">({su.session})</span>
                                     </span>
                                   ) : (
                                     <span className="text-slate-400 italic">-</span>
@@ -519,19 +547,19 @@ export const PrintReportModal: React.FC<PrintReportModalProps> = ({
 
                           {/* Subtotal Row for this Category */}
                           <tr className="bg-slate-100 font-bold text-slate-900 border-t-2 border-slate-400 break-inside-avoid page-break-inside-avoid">
-                            <td colSpan={2} className="border border-slate-300 py-1.5 print:py-1 px-3 print:px-2 text-right uppercase text-[10px] print:text-[8.5px]">
+                            <td colSpan={2} className="border border-slate-300 py-1.5 print:py-1 px-3 print:px-2 text-right uppercase text-[11px] print:text-[10px]">
                               Subjumlah {catConfig.title}:
                             </td>
-                            <td className="border border-slate-300 py-1.5 print:py-1 px-2 print:px-1 text-center font-black text-amber-900 text-[10px] print:text-[8.5px]">
-                              {catMorningTotal} <span className="text-[9px] print:text-[7.5px] font-normal">({catMorningMale}L/{catMorningFemale}P)</span>
+                            <td className="border border-slate-300 py-1.5 print:py-1 px-2 print:px-1 text-center font-black text-amber-900 text-[11px] print:text-[10px]">
+                              {catMorningTotal} <span className="text-[9.5px] print:text-[8.5px] font-normal">({catMorningMale}L/{catMorningFemale}P)</span>
                             </td>
-                            <td className="border border-slate-300 py-1.5 print:py-1 px-2 print:px-1 text-center font-black text-indigo-900 text-[10px] print:text-[8.5px]">
-                              {catAfternoonTotal} <span className="text-[9px] print:text-[7.5px] font-normal">({catAfternoonMale}L/{catAfternoonFemale}P)</span>
+                            <td className="border border-slate-300 py-1.5 print:py-1 px-2 print:px-1 text-center font-black text-indigo-900 text-[11px] print:text-[10px]">
+                              {catAfternoonTotal} <span className="text-[9.5px] print:text-[8.5px] font-normal">({catAfternoonMale}L/{catAfternoonFemale}P)</span>
                             </td>
-                            <td className="border border-slate-300 py-1.5 print:py-1 px-2 print:px-1 text-center font-black text-slate-900 text-[10px] print:text-[8.5px]">
+                            <td className="border border-slate-300 py-1.5 print:py-1 px-2 print:px-1 text-center font-black text-slate-900 text-[11px] print:text-[10px]">
                               {catGrandTotal}
                             </td>
-                            <td colSpan={2} className="border border-slate-300 py-1.5 print:py-1 px-2 print:px-1.5 text-slate-500 italic text-[9px] print:text-[8px]">
+                            <td colSpan={2} className="border border-slate-300 py-1.5 print:py-1 px-2 print:px-1.5 text-slate-500 italic text-[10px] print:text-[9px]">
                               {catUnits.length} unit berdaftar
                             </td>
                           </tr>
@@ -544,11 +572,11 @@ export const PrintReportModal: React.FC<PrintReportModalProps> = ({
                 {/* Overall Summary Row / Table when viewing all categories */}
                 {categoryFilter === 'Semua' && (
                   <div className="mt-6 border-2 border-slate-700 rounded-lg overflow-hidden page-break-inside-avoid break-inside-avoid">
-                    <div className="bg-slate-800 text-white px-3 py-2 font-black text-xs uppercase flex items-center justify-between">
+                    <div className="bg-slate-800 text-white px-3 py-2 font-black text-xs sm:text-sm print:text-[12px] uppercase flex items-center justify-between">
                       <span>RINGKASAN KESELURUHAN AGIHAN KOKURIKULUM MENGIKUT KATEGORI</span>
-                      <span className="text-[10px] font-normal">{units.length} Unit Keseluruhan</span>
+                      <span className="text-[11px] font-normal">{units.length} Unit Keseluruhan</span>
                     </div>
-                    <table className="w-full text-left border-collapse text-[10px] print:text-[8.5px] print:leading-tight table-fixed">
+                    <table className="w-full text-left border-collapse text-[11px] print:text-[10px] print:leading-snug table-fixed">
                       <thead className="print:table-header-group">
                         <tr className="bg-slate-200 text-slate-900 font-bold uppercase text-center border-b border-slate-300 break-inside-avoid page-break-inside-avoid">
                           <th className="py-1.5 print:py-1 px-2 w-[6%] border-r border-slate-300">Bil</th>
@@ -581,10 +609,10 @@ export const PrintReportModal: React.FC<PrintReportModalProps> = ({
                               <td className="py-1.5 print:py-1 px-3 font-semibold text-slate-900 border-r border-slate-300 border-b border-slate-200 break-words">{cat.title}</td>
                               <td className="py-1.5 print:py-1 px-2 text-center font-bold text-slate-700 border-r border-slate-300 border-b border-slate-200">{catUnits.length}</td>
                               <td className="py-1.5 print:py-1 px-2 text-center font-bold text-amber-900 border-r border-slate-300 border-b border-slate-200 break-words">
-                                {mCount} <span className="text-[9px] print:text-[7.5px] font-normal text-slate-500">({mLCount}L/{mPCount}P)</span>
+                                {mCount} <span className="text-[9.5px] print:text-[8.5px] font-normal text-slate-500">({mLCount}L/{mPCount}P)</span>
                               </td>
                               <td className="py-1.5 print:py-1 px-2 text-center font-bold text-indigo-900 border-r border-slate-300 border-b border-slate-200 break-words">
-                                {aCount} <span className="text-[9px] print:text-[7.5px] font-normal text-slate-500">({aLCount}L/{aPCount}P)</span>
+                                {aCount} <span className="text-[9.5px] print:text-[8.5px] font-normal text-slate-500">({aLCount}L/{aPCount}P)</span>
                               </td>
                               <td className="py-1.5 print:py-1 px-2 text-center font-black text-slate-900 border-b border-slate-200">{catAssigns.length}</td>
                             </tr>
@@ -599,7 +627,7 @@ export const PrintReportModal: React.FC<PrintReportModalProps> = ({
                           <td className="py-2 print:py-1.5 px-2 text-center text-indigo-900 border-r border-slate-300">
                             {assignments.filter(a => a.session === 'Petang').length}
                           </td>
-                          <td className="py-2 print:py-1.5 px-2 text-center text-emerald-800 text-xs print:text-[9px]">{assignments.length}</td>
+                          <td className="py-2 print:py-1.5 px-2 text-center text-emerald-800 text-xs print:text-[11px]">{assignments.length}</td>
                         </tr>
                       </tbody>
                     </table>
@@ -609,14 +637,14 @@ export const PrintReportModal: React.FC<PrintReportModalProps> = ({
             )}
 
             {/* Official Signatures Section */}
-            <div className="mt-12 print:mt-6 pt-6 print:pt-4 border-t border-slate-300 grid grid-cols-2 gap-8 page-break-inside-avoid break-inside-avoid text-[11px]">
+            <div className="mt-12 print:mt-6 pt-6 print:pt-4 border-t border-slate-300 grid grid-cols-2 gap-8 page-break-inside-avoid break-inside-avoid text-xs print:text-[11.5px]">
               <div>
                 <div className="text-slate-500 mb-1">Disediakan oleh:</div>
                 <div className="h-16 border-b border-dashed border-slate-400 mb-2"></div>
                 <div className="font-bold uppercase text-slate-900">{settings.gpkKokuName}</div>
                 <div className="text-slate-600 font-medium">Guru Penolong Kanan Kokurikulum</div>
                 <div className="text-slate-500 uppercase">{settings.schoolName}</div>
-                <div className="text-slate-400 text-[10px] mt-1">Tarikh: .......................................</div>
+                <div className="text-slate-400 text-[10.5px] mt-1">Tarikh: .......................................</div>
               </div>
 
               <div>
@@ -625,7 +653,7 @@ export const PrintReportModal: React.FC<PrintReportModalProps> = ({
                 <div className="font-bold uppercase text-slate-900">{settings.principalName}</div>
                 <div className="text-slate-600 font-medium">Pengetua / Guru Besar</div>
                 <div className="text-slate-500 uppercase">{settings.schoolName}</div>
-                <div className="text-slate-400 text-[10px] mt-1">Tarikh: .......................................</div>
+                <div className="text-slate-400 text-[10.5px] mt-1">Tarikh: .......................................</div>
               </div>
             </div>
           </div>
