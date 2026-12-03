@@ -453,7 +453,13 @@ export const SessionStatsView: React.FC<SessionStatsViewProps> = ({
                     (L / P)
                   </div>
                 </th>
-                <th className="py-3 px-3 min-w-[180px]">Ketua Guru Penasihat</th>
+                <th className="py-3 px-3 min-w-[180px]">
+                  {selectedCategoryFilter === 'PEMBANGUNAN'
+                    ? 'Pengurus / Ketua Panitia'
+                    : selectedCategoryFilter === 'SEMUA'
+                    ? 'Ketua Guru Penasihat / Pengurus'
+                    : 'Ketua Guru Penasihat'}
+                </th>
                 <th className="py-3 px-3 min-w-[180px]">Setiausaha</th>
               </tr>
             </thead>
@@ -481,10 +487,15 @@ export const SessionStatsView: React.FC<SessionStatsViewProps> = ({
                   const totalMale = uAssigns.filter(a => teacherMap.get(a.teacherId)?.gender === 'L').length;
                   const totalFemale = uAssigns.filter(a => teacherMap.get(a.teacherId)?.gender === 'P').length;
 
-                  const ketua = uAssigns.find(a => a.role === 'Ketua Guru Penasihat');
-                  const ketuaTeacher = ketua ? teacherMap.get(ketua.teacherId) : null;
+                  const isPembangunan = unit.category === 'PEMBANGUNAN';
+                  const ketuaList = uAssigns.filter(a => {
+                    const r = a.role.trim().toLowerCase();
+                    return isPembangunan
+                      ? r.includes('pengurus') || r.includes('ketua panitia')
+                      : r === 'ketua guru penasihat' || r === 'pengerusi';
+                  });
 
-                  const su = uAssigns.find(a => a.role === 'Setiausaha');
+                  const su = uAssigns.find(a => a.role.trim().toLowerCase() === 'setiausaha');
                   const suTeacher = su ? teacherMap.get(su.teacherId) : null;
 
                   const badge = getCategoryBadge(unit.category);
@@ -571,14 +582,22 @@ export const SessionStatsView: React.FC<SessionStatsViewProps> = ({
                           </div>
                         </td>
 
-                        {/* Ketua Guru Penasihat */}
+                        {/* Ketua Guru Penasihat / Pengurus / Ketua Panitia */}
                         <td className="py-3 px-3">
-                          {ketuaTeacher ? (
-                            <div className="font-bold text-slate-800 dark:text-slate-200 text-xs">
-                              {ketuaTeacher.name}
-                              <span className="text-[10px] text-slate-400 font-normal ml-1">
-                                ({ketua?.session})
-                              </span>
+                          {ketuaList.length > 0 ? (
+                            <div className="space-y-1">
+                              {ketuaList.map(item => {
+                                const tObj = teacherMap.get(item.teacherId);
+                                if (!tObj) return null;
+                                return (
+                                  <div key={item.id} className="font-bold text-slate-800 dark:text-slate-200 text-xs">
+                                    {tObj.name}
+                                    <span className="text-[10px] text-slate-400 font-normal ml-1">
+                                      ({isPembangunan ? `${item.role} • ${item.session}` : item.session})
+                                    </span>
+                                  </div>
+                                );
+                              })}
                             </div>
                           ) : (
                             <span className="text-rose-500 font-bold text-[11px] italic">
