@@ -184,20 +184,12 @@ export const PrintReportModal: React.FC<PrintReportModalProps> = ({
                 )}
               </div>
 
-              {/* Center Column: Official Institution Info */}
+              {/* Center Column: Official Institution Info (Nama Sekolah, Kod Sekolah & Sesi Persekolahan sahaja) */}
               <div className="text-center flex-1">
-                <div className="text-[11px] font-bold uppercase tracking-wider text-slate-600">
-                  KEMENTERIAN PENDIDIKAN MALAYSIA • JABATAN PENDIDIKAN NEGERI {(settings.state || 'MALAYSIA').toUpperCase()}
-                </div>
-                {settings.district && (
-                  <div className="text-[12px] font-bold text-slate-700">
-                    PEJABAT PENDIDIKAN DAERAH {settings.district.toUpperCase()}
-                  </div>
-                )}
-                <h1 className="text-base sm:text-lg font-black uppercase text-slate-900 mt-0.5">
+                <h1 className="text-base sm:text-lg print:text-[18px] font-black uppercase text-slate-900">
                   {settings.schoolName}
                 </h1>
-                <div className="text-[11px] text-slate-600 font-medium">
+                <div className="text-[11px] sm:text-xs print:text-[11.5px] text-slate-700 font-semibold mt-1">
                   KOD SEKOLAH: <b>{settings.schoolCode}</b> • SESI PERSEKOLAHAN: <b>{settings.academicYear}</b>
                 </div>
               </div>
@@ -321,6 +313,8 @@ export const PrintReportModal: React.FC<PrintReportModalProps> = ({
                       <div className="space-y-4 print:space-y-3">
                         {catUnits.map((unit, unitIdx) => {
                           const uAssigns = assignments.filter(a => a.unitId === unit.id);
+                          const isPembangunan = catConfig.category === 'PEMBANGUNAN';
+
                           const isChairRole = (role: string) => {
                             const r = role.trim().toLowerCase();
                             return r === 'ketua guru penasihat' || r === 'pengerusi';
@@ -328,11 +322,22 @@ export const PrintReportModal: React.FC<PrintReportModalProps> = ({
                           const isSecretaryRole = (role: string) => {
                             return role.trim().toLowerCase() === 'setiausaha';
                           };
+                          const isManagerRole = (role: string) => {
+                            return role.trim().toLowerCase().includes('pengurus');
+                          };
+                          const isCoachOrMentorRole = (role: string) => {
+                            const r = role.trim().toLowerCase();
+                            return r.includes('jurulatih') || r.includes('pembimbing');
+                          };
 
-                          const ketuaList = uAssigns.filter(a => isChairRole(a.role));
-                          const suList = uAssigns.filter(a => isSecretaryRole(a.role));
+                          const primaryLeaderList = uAssigns.filter(a =>
+                            isPembangunan ? isManagerRole(a.role) : isChairRole(a.role)
+                          );
+                          const secondaryLeaderList = uAssigns.filter(a =>
+                            isPembangunan ? isCoachOrMentorRole(a.role) : isSecretaryRole(a.role)
+                          );
                           const leaderTeacherIds = new Set(
-                            [...ketuaList, ...suList].map(a => a.teacherId)
+                            [...primaryLeaderList, ...secondaryLeaderList].map(a => a.teacherId)
                           );
 
                           const morningAssigns = uAssigns
@@ -361,10 +366,10 @@ export const PrintReportModal: React.FC<PrintReportModalProps> = ({
                               {/* Leadership Line */}
                               <div className="grid grid-cols-2 gap-2 text-[11px] print:text-[11px] leading-snug mb-2.5 px-1">
                                 <div className="bg-slate-50 p-2 rounded border border-slate-200 break-words">
-                                  <b>Ketua Guru Penasihat:</b>{' '}
-                                  {ketuaList.length > 0 ? (
+                                  <b>{isPembangunan ? 'Pengurus:' : 'Ketua Guru Penasihat:'}</b>{' '}
+                                  {primaryLeaderList.length > 0 ? (
                                     <span className="font-bold text-slate-900">
-                                      {ketuaList.map((k, idx) => (
+                                      {primaryLeaderList.map((k, idx) => (
                                         <React.Fragment key={k.id}>
                                           {idx > 0 && ', '}
                                           {teacherMap.get(k.teacherId)?.name} ({k.session})
@@ -376,13 +381,13 @@ export const PrintReportModal: React.FC<PrintReportModalProps> = ({
                                   )}
                                 </div>
                                 <div className="bg-slate-50 p-2 rounded border border-slate-200 break-words">
-                                  <b>Setiausaha:</b>{' '}
-                                  {suList.length > 0 ? (
+                                  <b>{isPembangunan ? 'Jurulatih / Guru Pembimbing:' : 'Setiausaha:'}</b>{' '}
+                                  {secondaryLeaderList.length > 0 ? (
                                     <span className="font-bold text-slate-900">
-                                      {suList.map((s, idx) => (
+                                      {secondaryLeaderList.map((s, idx) => (
                                         <React.Fragment key={s.id}>
                                           {idx > 0 && ', '}
-                                          {teacherMap.get(s.teacherId)?.name} ({s.session})
+                                          {teacherMap.get(s.teacherId)?.name} ({isPembangunan ? `${s.role} • ${s.session}` : s.session})
                                         </React.Fragment>
                                       ))}
                                     </span>
@@ -476,12 +481,17 @@ export const PrintReportModal: React.FC<PrintReportModalProps> = ({
                             <th className="border border-slate-400 py-1.5 px-1 w-[11%]">Guru Pagi (L/P)</th>
                             <th className="border border-slate-400 py-1.5 px-1 w-[11%]">Guru Petang (L/P)</th>
                             <th className="border border-slate-400 py-1.5 px-1 w-[10%]">Jumlah (L/P)</th>
-                            <th className="border border-slate-400 py-1.5 px-2 text-left w-[17%]">Ketua Guru Penasihat</th>
-                            <th className="border border-slate-400 py-1.5 px-2 text-left w-[17%]">Setiausaha</th>
+                            <th className="border border-slate-400 py-1.5 px-2 text-left w-[17%]">
+                              {catConfig.category === 'PEMBANGUNAN' ? 'Pengurus' : 'Ketua Guru Penasihat'}
+                            </th>
+                            <th className="border border-slate-400 py-1.5 px-2 text-left w-[17%]">
+                              {catConfig.category === 'PEMBANGUNAN' ? 'Jurulatih / Guru Pembimbing' : 'Setiausaha'}
+                            </th>
                           </tr>
                         </thead>
                         <tbody>
                           {catUnits.map((u, i) => {
+                            const isPembangunan = catConfig.category === 'PEMBANGUNAN';
                             const uAssigns = assignments.filter(a => a.unitId === u.id);
                             const morningAssigns = uAssigns.filter(a => a.session === 'Pagi');
                             const afternoonAssigns = uAssigns.filter(a => a.session === 'Petang');
@@ -497,8 +507,18 @@ export const PrintReportModal: React.FC<PrintReportModalProps> = ({
                             const totalL = uAssigns.filter(asg => teacherMap.get(asg.teacherId)?.gender === 'L').length;
                             const totalP = uAssigns.filter(asg => teacherMap.get(asg.teacherId)?.gender === 'P').length;
 
-                            const ketua = uAssigns.find(asg => asg.role === 'Ketua Guru Penasihat');
-                            const su = uAssigns.find(asg => asg.role === 'Setiausaha');
+                            const col1Leaders = uAssigns.filter(asg => {
+                              const r = asg.role.trim().toLowerCase();
+                              return isPembangunan
+                                ? r.includes('pengurus')
+                                : r === 'ketua guru penasihat' || r === 'pengerusi';
+                            });
+                            const col2Leaders = uAssigns.filter(asg => {
+                              const r = asg.role.trim().toLowerCase();
+                              return isPembangunan
+                                ? r.includes('jurulatih') || r.includes('pembimbing')
+                                : r === 'setiausaha';
+                            });
 
                             catMorningTotal += m;
                             catMorningMale += mL;
@@ -524,19 +544,30 @@ export const PrintReportModal: React.FC<PrintReportModalProps> = ({
                                   {uAssigns.length} <span className="text-[9.5px] print:text-[8.5px] font-normal text-slate-500">({totalL}L/{totalP}P)</span>
                                 </td>
                                 <td className="border border-slate-300 py-1.5 print:py-1 px-2 print:px-1.5 break-words align-top">
-                                  {ketua ? (
-                                    <span className="font-semibold text-slate-800">
-                                      {teacherMap.get(ketua.teacherId)?.name} <span className="text-[9.5px] print:text-[8.5px] text-slate-500">({ketua.session})</span>
-                                    </span>
+                                  {col1Leaders.length > 0 ? (
+                                    <div className="space-y-0.5">
+                                      {col1Leaders.map(item => (
+                                        <div key={item.id} className="font-semibold text-slate-800">
+                                          {teacherMap.get(item.teacherId)?.name} <span className="text-[9.5px] print:text-[8.5px] text-slate-500">({item.session})</span>
+                                        </div>
+                                      ))}
+                                    </div>
                                   ) : (
                                     <span className="text-slate-400 italic">-</span>
                                   )}
                                 </td>
                                 <td className="border border-slate-300 py-1.5 print:py-1 px-2 print:px-1.5 break-words align-top">
-                                  {su ? (
-                                    <span className="font-semibold text-slate-800">
-                                      {teacherMap.get(su.teacherId)?.name} <span className="text-[9.5px] print:text-[8.5px] text-slate-500">({su.session})</span>
-                                    </span>
+                                  {col2Leaders.length > 0 ? (
+                                    <div className="space-y-0.5">
+                                      {col2Leaders.map(item => (
+                                        <div key={item.id} className="font-semibold text-slate-800">
+                                          {teacherMap.get(item.teacherId)?.name}{' '}
+                                          <span className="text-[9.5px] print:text-[8.5px] text-slate-500">
+                                            ({isPembangunan ? `${item.role} • ${item.session}` : item.session})
+                                          </span>
+                                        </div>
+                                      ))}
+                                    </div>
                                   ) : (
                                     <span className="text-slate-400 italic">-</span>
                                   )}
