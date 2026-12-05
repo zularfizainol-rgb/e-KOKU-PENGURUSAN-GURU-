@@ -900,7 +900,9 @@ export const UnitManagerView: React.FC<UnitManagerViewProps> = ({
                 Lantik Guru ke dalam {activeUnit.name}
               </h3>
               <p className="text-xs text-slate-600 dark:text-slate-400 font-medium">
-                Pilih nama guru dari drop-down, tetapkan jawatan (Ketua Guru Penasihat, Penyelaras, Jurulatih, Pengurus, Ketua Panitia, Setiausaha, AJK atau jawatan lain) dan sesi tugas.
+                {activeUnit.category === 'PEMBANGUNAN'
+                  ? 'Pilih nama guru, tetapkan jawatan (Pengurus, Ketua Panitia, Jurulatih, Guru Pembimbing, Setiausaha, AJK atau jawatan lain) dan sesi tugas. Guru yang sama boleh memegang lebih daripada satu jawatan dalam Pembangunan & Khas.'
+                  : 'Pilih nama guru dari drop-down, tetapkan jawatan (Ketua Guru Penasihat, Penyelaras, Jurulatih, Pengurus, Ketua Panitia, Setiausaha, AJK atau jawatan lain) dan sesi tugas.'}
               </p>
             </div>
           </div>
@@ -919,15 +921,22 @@ export const UnitManagerView: React.FC<UnitManagerViewProps> = ({
               >
                 <option value="">-- Pilih Guru Sekolah (Sesi & Abjad) --</option>
                 {sortedTeachers.map((t, idx) => {
-                  const isAlreadyInUnit = activeAssignments.some(a => a.teacherId === t.id);
+                  const existingInUnit = activeAssignments.filter(a => a.teacherId === t.id);
+                  const isAlreadyInUnit = existingInUnit.length > 0;
+                  const allowMultipleInUnit = activeUnit.category === 'PEMBANGUNAN';
                   const tAssigns = assignments.filter(a => a.teacherId === t.id);
                   return (
                     <option 
                       key={`${t.id || 'teacher'}-${idx}`} 
                       value={t.id}
-                      disabled={isAlreadyInUnit}
+                      disabled={!allowMultipleInUnit && isAlreadyInUnit}
                     >
-                      [{t.session}] {t.name} {isAlreadyInUnit ? '✓ (Sudah dalam unit ini)' : `[${tAssigns.length} Unit Dipegang]`}
+                      [{t.session}] {t.name}{' '}
+                      {isAlreadyInUnit
+                        ? allowMultipleInUnit
+                          ? `(${existingInUnit.map(e => e.role).join(', ')}) • + Tambah Jawatan`
+                          : '✓ (Sudah dalam unit ini)'
+                        : `[${tAssigns.length} Unit Dipegang]`}
                     </option>
                   );
                 })}

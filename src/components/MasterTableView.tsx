@@ -1626,6 +1626,11 @@ const CategoryUnitPickerModal: React.FC<CategoryUnitPickerModalProps> = ({
 
           {/* Form Pemilihan Unit Baharu (Hanya Kategori Ini) */}
           <div className="space-y-3 pt-1">
+            {activeCategory === 'PEMBANGUNAN' && (
+              <div className="p-2.5 rounded-xl bg-purple-50 dark:bg-purple-950/40 border border-purple-200 dark:border-purple-800 text-[11px] font-semibold text-purple-900 dark:text-purple-200">
+                Dalam kategori <b>Pembangunan &amp; Khas</b>, cikgu yang sama boleh dilantik memegang beberapa jawatan berbeza (termasuk dalam unit yang sama).
+              </div>
+            )}
             <div className="flex items-center justify-between">
               <label className="block text-xs font-black text-slate-800 dark:text-slate-200">
                 Pilih Unit Dalam Kategori {catMeta.title} *

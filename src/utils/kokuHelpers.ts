@@ -123,12 +123,14 @@ export function detectTeacherConflicts(
 
       categoryCount[unit.category] = (categoryCount[unit.category] || 0) + 1;
 
-      if (assign.role === 'Ketua Guru Penasihat') {
-        leadershipRoles.push({ role: assign.role, unitName: unit.name });
-      }
+      if (unit.category !== 'PEMBANGUNAN') {
+        if (assign.role === 'Ketua Guru Penasihat') {
+          leadershipRoles.push({ role: assign.role, unitName: unit.name });
+        }
 
-      if (assign.role === 'Setiausaha') {
-        suRoles.push({ role: assign.role, unitName: unit.name });
+        if (assign.role === 'Setiausaha') {
+          suRoles.push({ role: assign.role, unitName: unit.name });
+        }
       }
 
       // Check if session differs from teacher's main school session

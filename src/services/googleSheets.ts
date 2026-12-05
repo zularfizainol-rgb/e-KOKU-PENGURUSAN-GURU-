@@ -894,12 +894,26 @@ export function parseRawSheetData(
       }
 
       if (matchedTeacher && matchedUnit) {
-        let role: RoleType = 'AJK';
-        const roleLower = roleRaw.toLowerCase();
-        if (roleLower.includes('ketua') || roleLower.includes('penasihat utama')) {
+        let role: RoleType = roleRaw || 'AJK';
+        const roleLower = roleRaw.toLowerCase().trim();
+        if (roleLower.includes('ketua panitia')) {
+          role = 'Ketua Panitia';
+        } else if (roleLower.includes('penolong ketua')) {
+          role = 'Penolong Ketua Guru Penasihat';
+        } else if (roleLower.includes('ketua') || roleLower.includes('penasihat utama')) {
           role = 'Ketua Guru Penasihat';
-        } else if (roleLower.includes('setiausaha') || roleLower.includes('su') || roleLower.includes('sekretariat')) {
+        } else if (roleLower.includes('setiausaha') || roleLower === 'su' || roleLower.includes('sekretariat')) {
           role = 'Setiausaha';
+        } else if (roleLower.includes('pengurus')) {
+          role = 'Pengurus';
+        } else if (roleLower.includes('jurulatih')) {
+          role = 'Jurulatih';
+        } else if (roleLower.includes('penyelaras')) {
+          role = 'Penyelaras';
+        } else if (roleLower.includes('bendahari')) {
+          role = 'Bendahari';
+        } else if (roleLower === 'ajk' || !roleLower) {
+          role = 'AJK';
         }
 
         const session: SessionType = sessionRaw.includes('Petang') ? 'Petang' : 'Pagi';

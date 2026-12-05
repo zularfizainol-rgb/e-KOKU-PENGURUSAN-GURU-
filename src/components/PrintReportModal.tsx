@@ -42,7 +42,8 @@ export const PrintReportModal: React.FC<PrintReportModalProps> = ({
   assignments,
   settings,
 }) => {
-  const [reportType, setReportType] = useState<'MASTER' | 'UNITS' | 'STATS'>('MASTER');
+  const [reportType, setReportType] = useState<'MASTER' | 'UNITS' | 'LEADERS' | 'STATS'>('MASTER');
+  const [leaderPrintMode, setLeaderPrintMode] = useState<'CHAIR_ONLY' | 'CHAIR_AND_SU'>('CHAIR_AND_SU');
   const [sessionFilter, setSessionFilter] = useState<'Semua' | 'Pagi' | 'Petang'>('Semua');
   const [categoryFilter, setCategoryFilter] = useState<string>('Semua');
 
@@ -108,6 +109,14 @@ export const PrintReportModal: React.FC<PrintReportModalProps> = ({
                 Senarai Jawatankuasa Unit
               </button>
               <button
+                onClick={() => setReportType('LEADERS')}
+                className={`px-3 py-1.5 rounded-lg transition-all ${
+                  reportType === 'LEADERS' ? 'bg-indigo-600 text-white shadow-xs' : 'text-slate-600 dark:text-slate-300'
+                }`}
+              >
+                Ketua &amp; SU Unit
+              </button>
+              <button
                 onClick={() => setReportType('STATS')}
                 className={`px-3 py-1.5 rounded-lg transition-all ${
                   reportType === 'STATS' ? 'bg-indigo-600 text-white shadow-xs' : 'text-slate-600 dark:text-slate-300'
@@ -116,6 +125,19 @@ export const PrintReportModal: React.FC<PrintReportModalProps> = ({
                 Analisis Sesi
               </button>
             </div>
+
+            {/* Pilihan Cetakan Ketua Sahaja atau Ketua & Setiausaha */}
+            {reportType === 'LEADERS' && (
+              <select
+                value={leaderPrintMode}
+                onChange={e => setLeaderPrintMode(e.target.value as 'CHAIR_ONLY' | 'CHAIR_AND_SU')}
+                className="text-xs px-2.5 py-1.5 rounded-xl border border-indigo-300 dark:border-indigo-700 bg-indigo-50 dark:bg-indigo-950/60 text-indigo-900 dark:text-indigo-200 font-bold"
+                title="Pilih lajur paparan cetakan"
+              >
+                <option value="CHAIR_ONLY">Nama Unit &amp; Ketua Penasihat Sahaja</option>
+                <option value="CHAIR_AND_SU">Nama Unit, Ketua Penasihat &amp; Setiausaha</option>
+              </select>
+            )}
 
             {/* Sesi Filter */}
             <select
@@ -213,6 +235,8 @@ export const PrintReportModal: React.FC<PrintReportModalProps> = ({
               <h2 className="text-sm sm:text-base print:text-[15px] font-extrabold uppercase underline tracking-wide">
                 {reportType === 'MASTER' && 'JADUAL INDUK AGIHAN TUGAS GURU KOKURIKULUM'}
                 {reportType === 'UNITS' && 'SENARAI JAWATANKUASA GURU PENASIHAT MENGIKUT UNIT KOKURIKULUM'}
+                {reportType === 'LEADERS' && leaderPrintMode === 'CHAIR_ONLY' && 'SENARAI NAMA UNIT DAN KETUA GURU PENASIHAT KOKURIKULUM'}
+                {reportType === 'LEADERS' && leaderPrintMode === 'CHAIR_AND_SU' && 'SENARAI NAMA UNIT, KETUA GURU PENASIHAT DAN SETIAUSAHA KOKURIKULUM'}
                 {reportType === 'STATS' && 'LAPORAN STATISTIK DAN ANALISIS AGIHAN GURU SESI PAGI & PETANG'}
               </h2>
               <div className="text-[11px] print:text-[10.5px] text-slate-500 mt-1">
@@ -435,6 +459,126 @@ export const PrintReportModal: React.FC<PrintReportModalProps> = ({
                           );
                         })}
                       </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+
+            {/* REPORT TYPE 2B: SENARAI NAMA UNIT & KETUA PENASIHAT (ATAU KETUA + SETIAUSAHA) */}
+            {reportType === 'LEADERS' && (
+              <div className="space-y-6">
+                {categoriesToDisplay.map((catConfig, catIdx) => {
+                  const catUnits = units
+                    .filter(u => u.category === catConfig.category)
+                    .sort((a, b) => a.name.localeCompare(b.name, 'ms', { sensitivity: 'base' }));
+
+                  if (catUnits.length === 0) return null;
+
+                  const isPembangunan = catConfig.category === 'PEMBANGUNAN';
+                  const chairColTitle = isPembangunan ? 'Pengurus / Ketua Panitia' : 'Ketua Guru Penasihat';
+
+                  return (
+                    <div key={catConfig.category} className="space-y-1.5">
+                      <div className="bg-slate-800 text-white px-3 py-1.5 rounded-t-md font-black text-xs sm:text-sm print:text-[12px] uppercase flex items-center justify-between border-l-4 border-indigo-500 print:bg-slate-800 print:text-white page-break-after-avoid break-after-avoid">
+                        <span>BAHAGIAN {catIdx + 1}.0: {catConfig.title.toUpperCase()}</span>
+                        <span className="text-[11px] font-normal">({catUnits.length} Unit)</span>
+                      </div>
+
+                      <table className="w-full text-left border-collapse border border-slate-400 text-[11.5px] print:text-[10.5px] print:leading-snug table-fixed">
+                        <thead className="print:table-header-group">
+                          <tr className="bg-slate-200 text-slate-900 font-bold uppercase text-center break-inside-avoid page-break-inside-avoid">
+                            <th className="border border-slate-400 py-2 print:py-1.5 px-1.5 w-[7%]">Bil</th>
+                            <th
+                              className={`border border-slate-400 py-2 print:py-1.5 px-2.5 text-left ${
+                                leaderPrintMode === 'CHAIR_ONLY' ? 'w-[45%]' : 'w-[35%]'
+                              }`}
+                            >
+                              Nama Unit Kokurikulum
+                            </th>
+                            <th
+                              className={`border border-slate-400 py-2 print:py-1.5 px-2.5 text-left ${
+                                leaderPrintMode === 'CHAIR_ONLY' ? 'w-[48%]' : 'w-[29%]'
+                              }`}
+                            >
+                              {chairColTitle}
+                            </th>
+                            {leaderPrintMode === 'CHAIR_AND_SU' && (
+                              <th className="border border-slate-400 py-2 print:py-1.5 px-2.5 text-left w-[29%]">
+                                Setiausaha
+                              </th>
+                            )}
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {catUnits.map((u, i) => {
+                            const uAssigns = assignments.filter(a => {
+                              if (a.unitId !== u.id) return false;
+                              if (sessionFilter !== 'Semua' && a.session !== sessionFilter) return false;
+                              return true;
+                            });
+
+                            const chairAssigns = uAssigns.filter(asg => {
+                              const r = asg.role.trim().toLowerCase();
+                              return isPembangunan
+                                ? r.includes('pengurus') || r.includes('ketua panitia')
+                                : r === 'ketua guru penasihat' || r === 'pengerusi';
+                            });
+
+                            const suAssigns = uAssigns.filter(
+                              asg => asg.role.trim().toLowerCase() === 'setiausaha'
+                            );
+
+                            return (
+                              <tr
+                                key={u.id}
+                                className={`break-inside-avoid page-break-inside-avoid ${i % 2 === 0 ? 'bg-white' : 'bg-slate-50'}`}
+                              >
+                                <td className="border border-slate-300 py-2 print:py-1.5 px-1.5 text-center font-bold align-top">
+                                  {i + 1}
+                                </td>
+                                <td className="border border-slate-300 py-2 print:py-1.5 px-2.5 font-bold text-slate-900 break-words align-top">
+                                  {u.name}
+                                </td>
+                                <td className="border border-slate-300 py-2 print:py-1.5 px-2.5 break-words align-top">
+                                  {chairAssigns.length > 0 ? (
+                                    <div className="space-y-0.5">
+                                      {chairAssigns.map(item => (
+                                        <div key={item.id} className="font-semibold text-slate-900">
+                                          {teacherMap.get(item.teacherId)?.name}{' '}
+                                          <span className="text-[10px] print:text-[9px] text-slate-500 font-normal">
+                                            ({isPembangunan ? `${item.role} • ${item.session}` : item.session})
+                                          </span>
+                                        </div>
+                                      ))}
+                                    </div>
+                                  ) : (
+                                    <span className="text-slate-400 italic">Belum dilantik</span>
+                                  )}
+                                </td>
+                                {leaderPrintMode === 'CHAIR_AND_SU' && (
+                                  <td className="border border-slate-300 py-2 print:py-1.5 px-2.5 break-words align-top">
+                                    {suAssigns.length > 0 ? (
+                                      <div className="space-y-0.5">
+                                        {suAssigns.map(item => (
+                                          <div key={item.id} className="font-semibold text-slate-900">
+                                            {teacherMap.get(item.teacherId)?.name}{' '}
+                                            <span className="text-[10px] print:text-[9px] text-slate-500 font-normal">
+                                              ({item.session})
+                                            </span>
+                                          </div>
+                                        ))}
+                                      </div>
+                                    ) : (
+                                      <span className="text-slate-400 italic">Belum dilantik</span>
+                                    )}
+                                  </td>
+                                )}
+                              </tr>
+                            );
+                          })}
+                        </tbody>
+                      </table>
                     </div>
                   );
                 })}

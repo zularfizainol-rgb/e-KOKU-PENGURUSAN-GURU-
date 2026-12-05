@@ -761,9 +761,16 @@ export default function App() {
     role: RoleType,
     session: SessionType
   ) => {
-    const existingIndex = assignments.findIndex(
-      a => a.teacherId === teacherId && a.unitId === unitId
-    );
+    const targetUnit = units.find(u => u.id === unitId);
+    const isPembangunanUnit = targetUnit?.category === 'PEMBANGUNAN';
+
+    const existingIndex = assignments.findIndex(a => {
+      if (a.teacherId !== teacherId || a.unitId !== unitId) return false;
+      if (isPembangunanUnit) {
+        return a.role.trim().toLowerCase() === role.trim().toLowerCase();
+      }
+      return true;
+    });
 
     let updated: UnitAssignment[];
     if (existingIndex >= 0) {
@@ -785,7 +792,11 @@ export default function App() {
         session,
       };
       updated = [...assignments, newAssign];
-      showToast('Guru berjaya diagihkan ke dalam unit.');
+      showToast(
+        isPembangunanUnit
+          ? 'Jawatan guru dalam unit Pembangunan & Khas berjaya ditambah.'
+          : 'Guru berjaya diagihkan ke dalam unit.'
+      );
     }
 
     setAssignments(updated);
